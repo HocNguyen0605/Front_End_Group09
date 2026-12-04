@@ -1,6 +1,7 @@
 import ArticleList from "../../../components/article/ArticleList";
 import HighlightSidebar from "../HighlightSidebar/HighlightSidebar";
 import NavigationPage from "../NavigationPage/NavigationPage.jsx";
+import DateRangePicker from "../DateRangePicker/DateRangePicker.jsx";
 import styles from "./NewsFeedSection.module.css";
 
 function NewsFeedSection({articles = [], highlightArticles = [],}) {
@@ -17,6 +18,7 @@ function NewsFeedSection({articles = [], highlightArticles = [],}) {
                 {articles.length > 0 && (
                     <div className={styles.feedControls}>
                         <NavigationPage initialPage={4} totalPages={5}/>
+                        <DateRangePicker />
                     </div>
                 )}
             </div>
