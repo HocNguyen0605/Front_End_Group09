@@ -25,7 +25,43 @@
     --container-width: 1200px;
     --page-gutter: 16px;
 }
+:root[data-theme="dark"] {
+    color-scheme: dark;
 
+    /* Brand*/
+    --color-brand: #3cc9a6;
+    --color-primary: #5aa9ee;
+    --color-primary-dark: #8cc4f5;
+    --color-primary-light: #162a3d;
+    --color-on-primary: #0b1f33;
+
+    /* Text */
+    --color-text-primary: #e6e6e6;
+    --color-text-secondary: #b3b3b3;
+    --color-text-muted: #8c8c8c;
+
+    /* Status */
+    --color-danger: #ff6b6b;
+    --color-danger-light: #3a1e1e;
+    --color-hot: #ff5d6e;
+    --color-success: #4cd37f;
+
+    /* Background Border */
+    --color-background: #121212;
+    --color-surface: #1c1c1e;
+    --color-surface-raised: #242427;
+    --color-surface-hover: #2c2c30;
+    --color-border: #2f2f34;
+    --color-border-strong: #44444b;
+
+    --color-tint-gold: #2a2519;
+    --color-tint-rose: #2d1d21;
+    --color-tint-gray: #232326;
+
+    /* Bóng */
+    --shadow-popup: 0 4px 16px rgba(0, 0, 0, 0.6);
+    --shadow-card: 0 2px 14px rgba(0, 0, 0, 0.5);
+}
 *,
 *::before,
 *::after {
