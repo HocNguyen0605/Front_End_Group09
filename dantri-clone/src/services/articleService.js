@@ -75,11 +75,14 @@ export function extractArticleContent(html, sourceUrl) {
     );
 
     // Tìm vùng chứa bài báo
-    const articleRoot = doc.querySelector("#articleContent");
+    const articleRoot = doc.querySelector(
+        "#articleContent, article.e-magazine"
+    );
+    const body = doc.querySelector(
+        "#desktop-in-article, .e-magazine__body"
+    );
 
-    const body = doc.querySelector("#desktop-in-article");
-
-    if (!articleRoot || !body) {
+    if (!body) {
         throw new Error(
             "Không tìm thấy cấu trúc nội dung bài báo"
         );
@@ -224,9 +227,15 @@ export function extractArticleContent(html, sourceUrl) {
     }
 
     return {
-        title: getText(articleRoot.querySelector("h1")),
+        title: getText(
+            articleRoot?.querySelector("h1") ||
+            doc.querySelector("h1")
+        ),
 
-        summary: getText(articleRoot.querySelector("h2")),
+        summary: getText(
+            articleRoot?.querySelector("h2") ||
+            doc.querySelector(".e-magazine__sapo")
+        ),
 
         content,
 
