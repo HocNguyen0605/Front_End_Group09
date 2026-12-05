@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FiSearch } from "react-icons/fi";
+import ThemeToggle from "../../ui/ThemeToggle/index.js";
 
 import Navbar from "../Navbar/index.js";
 import styles from "./Header.module.css";
@@ -67,6 +68,7 @@ function Header() {
                         DÂNTRÍ
                     </Link>
 
+                    <div className={styles.actions}>
                     <form
                         className={styles.search}
                         role="search"
@@ -89,6 +91,8 @@ function Header() {
                             <FiSearch />
                         </button>
                     </form>
+                        <ThemeToggle />
+                    </div>
                 </div>
             </div>
 

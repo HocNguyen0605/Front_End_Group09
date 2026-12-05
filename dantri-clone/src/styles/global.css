@@ -6,6 +6,10 @@
     --color-primary: #07569b;
     --color-primary-dark: #064477;
     --color-primary-light: #eaf3fa;
+    --color-on-brand: #ffffff;
+    --color-brand-light: #e7f5f1;
+    --color-brand-light-hover: #d7eee7;
+    --color-disabled: #d3d3d3;
     /*Text*/
     --color-text-primary: #222222;
     --color-text-secondary: #666666;
@@ -17,6 +21,23 @@
     --color-background: #ffffff;
     --color-surface: #f7f8fa;
     --color-border: #e5e5e5;
+    --color-border-strong: #d5d5d5;
+    /* Chữ nằm trên primary*/
+    --color-on-primary: #ffffff;
+    /* Nền nổi */
+    --color-surface-raised: #ffffff;
+    /* Nền hover */
+    --color-surface-hover: #f0f2f5;
+    /* Nền khối dịch vụ */
+    --color-tint-gold: #faf6ee;
+    --color-tint-rose: #fdf0f2;
+    --color-tint-gray: #f4f4f4;
+    /* Màu nhấn */
+    --color-hot: #d0021b;
+    --color-success: #1a9c4a;
+    /* Bóng */
+    --shadow-popup: 0 4px 12px rgba(0, 0, 0, 0.12);
+    --shadow-card: 0 2px 14px rgba(0, 0, 0, 0.1);
     /* Typography */
     --font-family-base: Arial, Helvetica, sans-serif;
     --font-size-base: 16px;
@@ -24,6 +45,49 @@
     /* Layout */
     --container-width: 1200px;
     --page-gutter: 16px;
+
+    color-scheme: light;
+}
+
+/* Dark theme */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    /* Brand */
+    --color-brand: #3cc9a6;
+    --color-primary: #5aa9ee;
+    --color-primary-dark: #8cc4f5;
+    --color-primary-light: #162a3d;
+    --color-on-primary: #0b1f33;
+    --color-on-brand: #06251d;
+    --color-brand-light: #12332b;
+    --color-brand-light-hover: #194439;
+    --color-disabled: #3a3a40;
+    /* Text */
+    --color-text-primary: #e6e6e6;
+    --color-text-secondary: #b3b3b3;
+    --color-text-muted: #8c8c8c;
+
+    /* Status */
+    --color-danger: #ff6b6b;
+    --color-danger-light: #3a1e1e;
+    --color-hot: #ff5d6e;
+    --color-success: #4cd37f;
+
+    /* Background Border */
+    --color-background: #121212;
+    --color-surface: #1c1c1e;
+    --color-surface-raised: #242427;
+    --color-surface-hover: #2c2c30;
+    --color-border: #2f2f34;
+    --color-border-strong: #44444b;
+
+    --color-tint-gold: #2a2519;
+    --color-tint-rose: #2d1d21;
+    --color-tint-gray: #232326;
+
+    --shadow-popup: 0 4px 16px rgba(0, 0, 0, 0.6);
+    --shadow-card: 0 2px 14px rgba(0, 0, 0, 0.5);
 }
 
 *,
@@ -46,6 +110,7 @@ body{
     line-height: var(--line-height-base);
     color: var(--color-text-primary);
     background-color: var(--color-background);
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 #root{

@@ -8,7 +8,7 @@
 .pageTitle {
   margin: 0 0 32px;
   padding: 0;
-  color: #222222;
+  color: var(--color-text-primary);
   font-size: 40px;
   line-height: 1.2;
   font-weight: 700;
@@ -22,7 +22,7 @@
   max-width: 860px;
   min-width: 0;
   padding: 0 24px 0 32px;
-  border-right: 1px solid #e6e6e6;
+  border-right: 1px solid var(--color-border);
 }
 
 /* đường dọc timeline */
@@ -33,7 +33,7 @@
   bottom: 0;
   left: 4px;
   width: 1px;
-  background: #e0e0e0;
+  background: var(--color-border);
 }
 
 .article {
@@ -53,7 +53,7 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #00574b;
+  background: var(--color-brand);
 }
 
 .thumb {
@@ -62,7 +62,7 @@
   grid-row: 1;
   align-self: start;
   overflow: hidden;
-  background: #eeeeee;
+  background: var(--color-surface-hover);
 }
 
 .thumb img {
@@ -97,7 +97,7 @@
   display: flex;
   align-items: center;
   margin-bottom: 8px;
-  color: #6b6b6b;
+  color: var(--color-text-secondary);
   font-size: 12px;
   line-height: 1.4;
   font-weight: 500;
@@ -105,7 +105,7 @@
 
 .title {
   margin: 0;
-  color: #222222;
+  color: var(--color-text-primary);
   font-size: 20px;
   line-height: 1.45;
   font-weight: 700;
@@ -118,13 +118,13 @@
 
 .title a:hover,
 .title a:focus-visible {
-  color: #00574b;
+  color: var(--color-brand);
 }
 
 .description {
   display: -webkit-box;
   margin: 12px 0 0;
-  color: #666666;
+  color: var(--color-text-secondary);
   font-size: 14px;
   line-height: 1.6;
   font-weight: 400;
@@ -168,7 +168,7 @@
     gap: 12px;
     padding-bottom: 20px;
     margin-bottom: 20px;
-    border-bottom: 1px solid #e6e6e6;
+    border-bottom: 1px solid var(--color-border);
   }
 
   .article:nth-of-type(5n) {

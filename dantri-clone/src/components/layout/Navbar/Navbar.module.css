@@ -63,9 +63,9 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    background-color: #eeeeee;
+    background-color: var(--color-surface-hover);
     border-radius: 0 0 6px 6px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    box-shadow: var(--shadow-popup);
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -87,7 +87,7 @@
 /* Từng mục con */
 .subMenuItem {
     list-style: none;
-    border-bottom: 1px solid #d5d5d5;
+    border-bottom: 1px solid var(--color-border-strong);
 }
 .subMenuItem:last-child {
     border-bottom: none;
@@ -97,7 +97,7 @@
 .subMenuLink {
     display: block;
     padding: 12px 15px;
-    color: #555555;
+    color: var(--color-text-secondary);
     font-size: 14px;
     font-weight: 400;
     line-height: 1.4;
@@ -113,8 +113,8 @@
 .subMenuLink:hover,
 .subMenuLink:focus-visible,
 .subMenuLink.active {
-    color: #0066ff;
-    background-color: #e4e4e4;
+    color: var(--color-primary);
+    background-color: var(--color-border-strong);
     padding-left: 21px;
 }
 

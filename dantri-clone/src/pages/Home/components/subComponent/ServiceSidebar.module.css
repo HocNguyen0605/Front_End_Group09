@@ -9,9 +9,9 @@
     border-radius: 4px;
 }
 
-.policy  { background: #faf6ee; }
-.gold    { background: #fdf0f2; }
-.lottery { background: #f4f4f4; }
+.policy  { background: var(--color-tint-gold); }
+.gold    { background: var(--color-tint-rose); }
+.lottery { background: var(--color-tint-gray); }
 
 .boxHeader {
     display: flex;
@@ -32,7 +32,7 @@
 .partner {
     font-size: 0.7rem;
     font-weight: 700;
-    color: #b3282d;
+    color: var(--color-hot);
 }
 
 /* Giá vàng */
@@ -58,16 +58,16 @@
     font-size: 0.95rem;
 }
 .price {
-    color: #d6293e;
+    color: var(--color-hot);
     font-size: 1.25rem;
     font-weight: 500;
 }
 .up   {
-    color: #1a9c4a;
+    color: var(--color-success);
     font-size: 0.8em;
 }
 .down {
-    color: #d6293e;
+    color: var(--color-hot);
     font-size: 0.8em;
 }
 
@@ -91,5 +91,5 @@
     font-size: 0.9rem;
     margin-top: 6px;
 }
-.jackpot { color: #d6293e; }
+.jackpot { color: var(--color-hot); }
 .numberRow b { letter-spacing: 1px; }
