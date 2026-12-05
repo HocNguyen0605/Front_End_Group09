@@ -1,5 +1,19 @@
 import { CATEGORIES } from "../config/categories";
 
+function getArticleCategory(feedCategory, sourceUrl) {
+  if (feedCategory !== "Trang chủ" || !sourceUrl) return feedCategory;
+
+  const firstPathSegment = new URL(
+    sourceUrl,
+    "https://dantri.com.vn"
+  ).pathname.split("/").filter(Boolean)[0];
+  const category = CATEGORIES.find(
+    (item) => item.slug === firstPathSegment
+  );
+
+  return category?.name || feedCategory;
+}
+
 export async function fetchArticles(rssUrl) {
   try {
     // gửi request đến RSS
@@ -82,7 +96,7 @@ export async function fetchArticles(rssUrl) {
         sourceUrl,
         authors,
         publishedAt: Date.parse(pubDate),
-        feedCategory,
+        feedCategory: getArticleCategory(feedCategory, sourceUrl),
       };
     });
 

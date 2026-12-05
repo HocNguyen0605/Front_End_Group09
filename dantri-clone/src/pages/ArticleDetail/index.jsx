@@ -21,7 +21,7 @@ function ArticleDetail() {
         articles,
         loading,
         error,
-    } = useFetchAllArticles(!articleFromState);
+    } = useFetchAllArticles();
     // find bài viết theo ID nếu không có Navigation State
     const article =
         articleFromState ||
@@ -93,31 +93,80 @@ function ArticleDetail() {
         );
     }
 
+    const categoryArticles = articles.filter((item) =>
+            item.feedCategory === article.feedCategory &&
+            item.id !== article.id &&
+            item.sourceUrl !== article.sourceUrl
+    );
+    const latestArticles = [...categoryArticles]
+        .sort(
+            (first, second) =>
+                (Number(second.publishedAt) || 0) -
+                (Number(first.publishedAt) || 0)
+        )
+        .slice(0, 5);
+    const latestArticleKeys = new Set(
+        latestArticles.map((item) => item.id || item.sourceUrl)
+    );
+    const relatedArticles = categoryArticles
+        .filter(
+            (item) =>
+                !latestArticleKeys.has(item.id || item.sourceUrl)
+        )
+        .sort(
+            (first, second) =>
+                (Number(second.publishedAt) || 0) -
+                (Number(first.publishedAt) || 0)
+        )
+        .slice(0, 4);
+
     // Tìm chuyên mục tương ứng
     const category = CATEGORIES.find(
         (item) => item.name === article.feedCategory
     );
+    const categoryPath = category?.slug === "trang-chu"
+        ? "/"
+        : category?.slug === "tin-moi-nhat"
+            ? "/tin-moi-nhat.htm"
+            : category
+                ? `/category/${category.slug}`
+                : null;
 
     return (
         <div className={styles.page}>
             {/* Breadcrumb */}
-            <nav className={styles.breadcrumb}>
+            <nav className={styles.breadcrumb} aria-label="Breadcrumb">
                 <Link to="/">Trang chủ</Link>
                 <span>/</span>
-                {category ? (
-                    <Link to={`/category/${category.slug}`}>
+                {categoryPath ? (
+                    <Link to={categoryPath}>
                         {article.feedCategory}
                     </Link>
                 ) : (
-                    <span>{article.feedCategory}</span>
+                    <span>{article.feedCategory || "Tin tức"}</span>
                 )}
-                <span>/</span>
-                <span>Chi tiết bài viết</span>
             </nav>
 
             <div className={styles.layout}>
                 {/* Nội dung bài viết */}
                 <article className={styles.article}>
+                    <div
+                        className={styles.articleToolbar}
+                        role="toolbar"
+                        aria-label="Thao tác bài viết"
+                    >
+                        <button
+                            type="button"
+                            className={`${styles.toolbarButton} ${isSaved ? styles.toolbarButtonSaved : ""}`}
+                            onClick={handleSaveArticle}
+                            aria-label={isSaved ? "Bỏ lưu bài viết" : "Lưu bài viết"}
+                            aria-pressed={isSaved}
+                            title={isSaved ? "Bỏ lưu bài viết" : "Lưu bài viết"}
+                        >
+                            <FiBookmark aria-hidden="true" />
+                        </button>
+                    </div>
+
                     {/* Tiêu đề */}
                     <h1 className={styles.title}>
                         {article.title}
@@ -250,45 +299,104 @@ function ArticleDetail() {
                             <p>Chưa có nội dung bài báo.</p>
                         )}
                     </div>           
+
+                    <section className={styles.relatedSection} aria-label="Bài viết liên quan">
+                        {relatedArticles.length > 0 ? (
+                            <div className={styles.relatedGrid}>
+                                {relatedArticles.map((relatedArticle) => (
+                                    <Link
+                                        key={relatedArticle.id || relatedArticle.sourceUrl}
+                                        to={`/article/${encodeURIComponent(relatedArticle.id || relatedArticle.sourceUrl)}`}
+                                        state={{ article: relatedArticle }}
+                                        className={styles.relatedCard}
+                                    >
+                                        {relatedArticle.imageUrl && (
+                                            <img
+                                                src={relatedArticle.imageUrl}
+                                                alt=""
+                                                loading="lazy"
+                                                className={styles.relatedImage}
+                                            />
+                                        )}
+                                        <div className={styles.relatedBody}>
+                                            <span className={styles.relatedTitle}>
+                                                {relatedArticle.title}
+                                            </span>
+                                            {relatedArticle.description && (
+                                                <p className={styles.relatedDescription}>
+                                                    {relatedArticle.description}
+                                                </p>
+                                            )}
+                                        </div>
+                                    </Link>
+                                ))}
+                            </div>
+                        ) : null}
+                    </section>
+
+                    <section className={styles.commentsSection} aria-labelledby="comments-title">
+                        <h2 id="comments-title" className={styles.sectionTitle}>
+                            Bình luận (0)
+                        </h2>
+                        <div className={styles.commentForm}>
+                            <label className={styles.visuallyHidden} htmlFor="article-comment">
+                                Đăng nhập để bình luận
+                            </label>
+                            <textarea
+                                id="article-comment"
+                                placeholder="Đăng nhập để bình luận"
+                                rows={3}
+                                disabled
+                            />
+                            <button type="button" disabled>
+                                Gửi
+                            </button>
+                        </div>
+                    </section>
                 </article>
 
                 {/* Sidebar */}
                 <aside className={styles.sidebar}>
-                    <div className={styles.sidebarCard}>
-                        <div className={styles.sidebarHeader}>
-                            <h3>Thông tin bài viết</h3>
-                            <button
-                                type="button"
-                                className={`${styles.saveButton} ${isSaved ? styles.saved : ""}`}
-                                onClick={handleSaveArticle}
-                                aria-label={isSaved ? "Bỏ lưu bài viết" : "Lưu bài viết"}
-                                title={isSaved ? "Bỏ lưu bài viết" : "Lưu bài viết"}
-                            >
-                                <FiBookmark aria-hidden="true" />
-                            </button>
-                        </div>
-
-                        <div className={styles.infoItem}>
-                            <span>Chuyên mục</span>
-                            <strong>
-                                {article.feedCategory || "Tin tức"}
-                            </strong>
-                        </div>
-
-                        <div className={styles.infoItem}>
-                            <span>Ngày đăng</span>
-                            <strong>
-                                {formatDate(article.publishedAt) || "Chưa cập nhật"}
-                            </strong>
-                        </div>
-
-                        <div className={styles.infoItem}>
-                            <span>Tác giả</span>
-                            <strong>
-                                {article.authors?.join(", ") || "Chưa cập nhật"}
-                            </strong>
-                        </div>
-                    </div>
+                    <section className={styles.latestNews} aria-labelledby="latest-news-title">
+                        <h2 id="latest-news-title" className={styles.latestNewsTitle}>
+                            Tin mới trong {article.feedCategory || "chuyên mục"}
+                        </h2>
+                        {latestArticles.length > 0 ? (
+                            <ol className={styles.latestNewsList}>
+                                {latestArticles.map((latestArticle, index) => (
+                                    <li
+                                        key={latestArticle.id || latestArticle.sourceUrl}
+                                        className={styles.latestNewsItem}
+                                    >
+                                        <span className={styles.latestNewsNumber}>
+                                            {index + 1}.
+                                        </span>
+                                        <Link
+                                            to={`/article/${encodeURIComponent(latestArticle.id || latestArticle.sourceUrl)}`}
+                                            state={{ article: latestArticle }}
+                                            className={styles.latestArticleLink}
+                                        >
+                                            <span className={styles.latestArticleTitle}>
+                                                {latestArticle.title}
+                                            </span>
+                                            {latestArticle.imageUrl && (
+                                                <img
+                                                    src={latestArticle.imageUrl}
+                                                    alt=""
+                                                    loading="lazy"
+                                                    className={styles.latestArticleImage}
+                                                />
+                                            )}
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ol>
+                        ) : (
+                            <p className={styles.emptyLatestNews}>
+                                Chưa có tin mới trong chuyên mục này.
+                            </p>
+                        )}
+                    </section>
                 </aside>
             </div>
         </div>
