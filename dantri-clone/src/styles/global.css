@@ -47,12 +47,12 @@
     --font-category-primary: #222222;
     --font-category-secondary: #555555;
 
-    /* Tiêu đề bài viết chính và NewsFeed */
+    /* Tiêu đề bài viết trong NewsFeed và bài viết chính */
     --font-category-title-size: 20px;
     --font-category-title-weight: 600;
     --font-category-title-line-height: 28px;
 
-    /* Description NewsFeed */
+    /* Description bài viết */
     --font-category-desc-size: 14px;
     --font-category-desc-weight: 400;
     --font-category-desc-line-height: 22px;
@@ -62,7 +62,7 @@
     --font-category-label-weight: 400;
     --font-category-label-line-height: 24px;
 
-    /* Tiêu đề bài viết nhỏ trong TIÊU ĐIỂM */
+    /* Tiêu đề bài viết nhỏ dưới TIÊU ĐIỂM */
     --font-category-side-size: 14px;
     --font-category-side-weight: 600;
     --font-category-side-line-height: 20px;
@@ -110,6 +110,9 @@
     --color-tint-gold: #2a2519;
     --color-tint-rose: #2d1d21;
     --color-tint-gray: #232326;
+
+    --font-category-primary: var(--color-text-primary);
+    --font-category-secondary: var(--color-text-secondary);
 
     --shadow-popup: 0 4px 16px rgba(0, 0, 0, 0.6);
     --shadow-card: 0 2px 14px rgba(0, 0, 0, 0.5);
