@@ -19,6 +19,12 @@ export default defineConfig({
                 rewrite: (path) =>
                     path.replace(/^\/api\/article-proxy/, ""),
             },
+            // Proxy gọi API ElevenLabs để đọc bài báo
+            "/api/tts": {
+                target: "https://api.elevenlabs.io",
+                changeOrigin: true,
+                rewrite: (path) => path.replace(/^\/api\/tts/, ""),
+            },
         },
     },
 });

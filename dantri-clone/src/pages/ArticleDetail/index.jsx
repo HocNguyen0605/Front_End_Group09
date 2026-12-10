@@ -5,6 +5,8 @@ import { useFetchArticleContent } from "../../hooks/useFetchArticleContent";
 import { useFetchAllArticles } from "../../hooks/useFetchAllArticles";
 import { CATEGORIES } from "../../config/categories";
 import { formatDateTime } from "../../utils/formatDate";
+import { buildArticleSpeechText } from "../../services/ttsService";
+import ArticleAudioPlayer from "./components/ArticleAudioPlayer";
 import styles from "./ArticleDetail.module.css";
 
 function ArticleDetail() {
@@ -124,6 +126,8 @@ function ArticleDetail() {
     const category = CATEGORIES.find(
         (item) => item.name === article.feedCategory
     );
+    const articleKey = article.id || article.sourceUrl;
+    const speechText = buildArticleSpeechText(article, articleContent);
     const categoryPath = category?.slug === "trang-chu"
         ? "/"
         : category?.slug === "tin-moi-nhat"
@@ -178,21 +182,28 @@ function ArticleDetail() {
                         {article.title}
                     </h1>
 
+                    {/* Tác giả và thanh đọc báo */}
+                    <div className={styles.authorAudioRow}>
+                        <div className={styles.meta}>
+                            {article.authors?.length > 0 && (
+                                <span>
+                                    Tác giả:{" "}
+                                    <strong>{article.authors.join(", ")}</strong>
+                                </span>
+                            )}
+                        </div>
+                        <ArticleAudioPlayer
+                            articleKey={articleKey}
+                            text={speechText}
+                            disabled={contentLoading}
+                        />
+                    </div>
+
                     {/* Mô tả ngắn */}
                     {article.description && (
                         <p className={styles.lead}>
                             {article.description}
                         </p>
-                    )}
-
-                    {/* Thông tin tác giả */}
-                    {article.authors?.length > 0 && (
-                        <div className={styles.meta}>
-                            <span>
-                                Tác giả:{" "}
-                                <strong>{article.authors.join(", ")}</strong>
-                            </span>
-                        </div>
                     )}
 
                     {/* Ảnh bài viết */}
