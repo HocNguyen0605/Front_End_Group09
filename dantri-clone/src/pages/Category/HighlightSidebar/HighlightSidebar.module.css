@@ -25,6 +25,7 @@
 .otherArticles {
     width: 100%;
     min-width: 0;
+    --compact-thumb: 30%;
 }
 
 .empty {

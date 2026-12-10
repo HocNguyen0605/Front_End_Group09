@@ -12,7 +12,7 @@ function HighlightSidebar({articles = [] }) {
             <h2 className={styles.heading}>TIÊU ĐIỂM</h2>
             {mainArticle ? (
                 <div className={styles.mainArticle}>
-                    <ArticleCard article={mainArticle} variant="large"/>
+                    <ArticleCard article={mainArticle} variant="large" showDescription={false}/>
                 </div>
             ) : (
                 <p className={styles.empty}>
