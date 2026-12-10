@@ -5,8 +5,9 @@ import type { Article, ArticleVariant } from "../../../types/article";
 interface ArticleCardProps {
     article: Article;
     variant?: ArticleVariant;
+    showDescription?: boolean;
 }
-function ArticleCard({ article, variant = "horizontal" }:ArticleCardProps) {
+function ArticleCard({ article, variant = "horizontal", showDescription }:ArticleCardProps) {
     const {
         title,
         description,
