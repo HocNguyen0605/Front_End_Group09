@@ -5,23 +5,46 @@ import {
     synthesizeArticleSpeech,
 } from "../services/ttsService";
 
-export function useArticleAudio({ articleKey, text, disabled = false }) {
-    const audioRef = useRef(null);
-    const abortControllerRef = useRef(null);
-    const loadedKeyRef = useRef(null);
+interface UseArticleAudioOptions {
+    articleKey: string;
+    text: string;
+    disabled?: boolean;
+}
 
-    const [selectedVoice, setSelectedVoice] = useState(DEFAULT_TTS_VOICE_ID);
+interface UseArticleAudioResult {
+    selectedVoice: string;
+    isPlaying: boolean;
+    isLoading: boolean;
+    duration: number;
+    currentTime: number;
+    remainingSeconds: number;
+    error: string | null;
+    togglePlay: () => Promise<void>;
+    seek: (nextTime: number) => void;
+    changeVoice: (nextVoiceId: string) => Promise<void>;
+}
+
+export function useArticleAudio({
+    articleKey,
+    text,
+    disabled = false,
+}: UseArticleAudioOptions): UseArticleAudioResult {
+    const audioRef = useRef<HTMLAudioElement | null>(null);
+    const abortControllerRef = useRef<AbortController | null>(null);
+    const loadedKeyRef = useRef<string | null>(null);
+
+    const [selectedVoice, setSelectedVoice] = useState<string>(
+        DEFAULT_TTS_VOICE_ID
+    );
     const [isPlaying, setIsPlaying] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [duration, setDuration] = useState(0);
     const [currentTime, setCurrentTime] = useState(0);
-    const [error, setError] = useState(null);
+    const [error, setError] = useState<string | null>(null);
 
     const stopCurrentAudio = useCallback(() => {
-        if (abortControllerRef.current) {
-            abortControllerRef.current.abort();
-            abortControllerRef.current = null;
-        }
+        abortControllerRef.current?.abort();
+        abortControllerRef.current = null;
         if (audioRef.current) {
             audioRef.current.pause();
             audioRef.current.removeAttribute("src");
@@ -34,7 +57,6 @@ export function useArticleAudio({ articleKey, text, disabled = false }) {
         setDuration(0);
     }, []);
 
-    // Dừng và reset khi chuyển sang bài viết khác hoặc unmount
     useEffect(() => {
         setError(null);
         stopCurrentAudio();
@@ -44,28 +66,31 @@ export function useArticleAudio({ articleKey, text, disabled = false }) {
         };
     }, [articleKey, stopCurrentAudio]);
 
-    const attachAudioListeners = useCallback((audio) => {
-        audio.onloadedmetadata = () => {
-            if (Number.isFinite(audio.duration)) {
-                setDuration(audio.duration);
-            }
-        };
-        audio.ontimeupdate = () => {
-            setCurrentTime(audio.currentTime || 0);
-        };
-        audio.onended = () => {
-            setIsPlaying(false);
-            setCurrentTime(0);
-        };
-        audio.onerror = () => {
-            setIsPlaying(false);
-            setIsLoading(false);
-            setError("Không thể phát tệp âm thanh.");
-        };
-    }, []);
+    const attachAudioListeners = useCallback(
+        (audio: HTMLAudioElement) => {
+            audio.onloadedmetadata = () => {
+                if (Number.isFinite(audio.duration)) {
+                    setDuration(audio.duration);
+                }
+            };
+            audio.ontimeupdate = () => {
+                setCurrentTime(audio.currentTime || 0);
+            };
+            audio.onended = () => {
+                setIsPlaying(false);
+                setCurrentTime(0);
+            };
+            audio.onerror = () => {
+                setIsPlaying(false);
+                setIsLoading(false);
+                setError("Không thể phát tệp âm thanh.");
+            };
+        },
+        []
+    );
 
     const loadAndPlay = useCallback(
-        async (voiceId) => {
+        async (voiceId: string) => {
             if (!articleKey || !text || disabled) return;
 
             const targetKey = `${articleKey}::${voiceId}`;
@@ -77,7 +102,6 @@ export function useArticleAudio({ articleKey, text, disabled = false }) {
 
             const audio = audioRef.current;
 
-            // Đã nạp đúng audio hiện tại -> phát tiếp
             if (loadedKeyRef.current === targetKey && audio.src) {
                 setError(null);
                 await audio.play();
@@ -85,7 +109,6 @@ export function useArticleAudio({ articleKey, text, disabled = false }) {
                 return;
             }
 
-            // Nếu đã có trong cache -> phát ngay không gọi API
             const cachedUrl = getCachedSpeechUrl(articleKey, voiceId);
             if (cachedUrl) {
                 setError(null);
@@ -96,10 +119,7 @@ export function useArticleAudio({ articleKey, text, disabled = false }) {
                 return;
             }
 
-            // Chỉ gọi API khi người dùng nhấn Play
-            if (abortControllerRef.current) {
-                abortControllerRef.current.abort();
-            }
+            abortControllerRef.current?.abort();
             const controller = new AbortController();
             abortControllerRef.current = controller;
 
@@ -120,10 +140,19 @@ export function useArticleAudio({ articleKey, text, disabled = false }) {
                 loadedKeyRef.current = targetKey;
                 await audio.play();
                 setIsPlaying(true);
-            } catch (err) {
-                if (err.name === "AbortError") return;
+            } catch (caughtError: unknown) {
+                if (
+                    caughtError instanceof Error &&
+                    caughtError.name === "AbortError"
+                ) {
+                    return;
+                }
                 setIsPlaying(false);
-                setError(err.message || "Không thể tạo giọng đọc.");
+                setError(
+                    caughtError instanceof Error
+                        ? caughtError.message
+                        : "Không thể tạo giọng đọc."
+                );
             } finally {
                 if (abortControllerRef.current === controller) {
                     abortControllerRef.current = null;
@@ -147,7 +176,7 @@ export function useArticleAudio({ articleKey, text, disabled = false }) {
     }, [disabled, isLoading, isPlaying, loadAndPlay, selectedVoice]);
 
     const seek = useCallback(
-        (nextTime) => {
+        (nextTime: number) => {
             if (!audioRef.current || !duration) return;
             const clamped = Math.min(Math.max(0, nextTime), duration);
             audioRef.current.currentTime = clamped;
@@ -157,7 +186,7 @@ export function useArticleAudio({ articleKey, text, disabled = false }) {
     );
 
     const changeVoice = useCallback(
-        async (nextVoiceId) => {
+        async (nextVoiceId: string) => {
             if (nextVoiceId === selectedVoice) return;
             const wasPlaying = isPlaying;
 
@@ -165,7 +194,6 @@ export function useArticleAudio({ articleKey, text, disabled = false }) {
             setError(null);
             setSelectedVoice(nextVoiceId);
 
-            // Chỉ tự động phát giọng mới nếu đang phát; nếu đang dừng thì chưa tốn quota
             if (wasPlaying) {
                 await loadAndPlay(nextVoiceId);
             }
@@ -173,15 +201,13 @@ export function useArticleAudio({ articleKey, text, disabled = false }) {
         [isPlaying, loadAndPlay, selectedVoice, stopCurrentAudio]
     );
 
-    const remainingSeconds = Math.max(0, Math.ceil(duration - currentTime));
-
     return {
         selectedVoice,
         isPlaying,
         isLoading,
         duration,
         currentTime,
-        remainingSeconds,
+        remainingSeconds: Math.max(0, Math.ceil(duration - currentTime)),
         error,
         togglePlay,
         seek,

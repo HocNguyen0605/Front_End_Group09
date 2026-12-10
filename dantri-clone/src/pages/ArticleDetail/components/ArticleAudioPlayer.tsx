@@ -1,16 +1,35 @@
-import { FiChevronDown, FiMic, FiPause, FiPlay } from "react-icons/fi";
-import { TTS_VOICES } from "../../../services/ttsService";
 import { useArticleAudio } from "../../../hooks/useArticleAudio";
+import { TTS_VOICES } from "../../../services/ttsService";
+import {
+    FiChevronDown,
+    FiMic,
+    FiPause,
+    FiPlay,
+} from "react-icons/fi";
+import type { CSSProperties } from "react";
 import styles from "./ArticleAudioPlayer.module.css";
 
-function formatRemainingTime(seconds, hasDuration) {
+interface ArticleAudioPlayerProps {
+    articleKey: string;
+    text: string;
+    disabled?: boolean;
+}
+
+function formatRemainingTime(
+    seconds: number,
+    hasDuration: boolean
+): string {
     if (!hasDuration) return "-00:00";
     const mins = Math.floor(seconds / 60);
     const secs = Math.floor(seconds % 60);
     return `-${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
-function ArticleAudioPlayer({ articleKey, text, disabled = false }) {
+function ArticleAudioPlayer({
+    articleKey,
+    text,
+    disabled = false,
+}: ArticleAudioPlayerProps) {
     const {
         selectedVoice,
         isPlaying,
@@ -26,6 +45,9 @@ function ArticleAudioPlayer({ articleKey, text, disabled = false }) {
 
     const progressPercent =
         duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
+    const progressStyle = {
+        "--progress": `${progressPercent}%`,
+    } as CSSProperties;
 
     return (
         <div className={styles.wrapper}>
@@ -57,9 +79,7 @@ function ArticleAudioPlayer({ articleKey, text, disabled = false }) {
                     disabled={!duration}
                     onChange={(event) => seek(Number(event.target.value))}
                     aria-label="Tiến độ đọc bài viết"
-                    style={{
-                        "--progress": `${progressPercent}%`,
-                    }}
+                    style={progressStyle}
                 />
 
                 <span className={styles.time}>
@@ -82,7 +102,10 @@ function ArticleAudioPlayer({ articleKey, text, disabled = false }) {
                             </option>
                         ))}
                     </select>
-                    <FiChevronDown className={styles.chevronIcon} aria-hidden="true" />
+                    <FiChevronDown
+                        className={styles.chevronIcon}
+                        aria-hidden="true"
+                    />
                 </label>
             </div>
 
