@@ -17,6 +17,9 @@ function ArticleCard({ article, variant = "horizontal" }:ArticleCardProps) {
     //  id và đường dẫn cho trang chi tiết
     const articleId = article.id || article.sourceUrl;
     const detailPath = `/article/${encodeURIComponent(articleId)}`;
+    const shouldShowDescription =
+        showDescription ??
+        ["large", "part", "subTopic", "horizontal"].includes(variant);
 
     return (
         <article className={`${styles.card} ${styles[variant]}`}>
@@ -52,16 +55,12 @@ function ArticleCard({ article, variant = "horizontal" }:ArticleCardProps) {
                     </Link>
                 </h3>
                 {/* Mô tả */}
-                {variant === "large"  && description && (
-                    <p className={styles.desc}> {description}</p>
+                {shouldShowDescription && description && (
+                    <p className={styles.desc}>
+                        {description}
+                    </p>
                 )}
-                {variant === "part"  && description && (
-                    <p className={styles.desc}> {description}</p>
-                )}
-                {variant === "subTopic"  && description && (
-                    <p className={styles.desc}> {description}</p>
-                )}
-
+                {/* Dùng showDescription={false} khi không muốn show description của thẻ */}
             </div>
         </article>
     );

@@ -43,8 +43,9 @@ function LatestNewsPage() {
 
       {!loading && !error && (
         <section className={styles.feed} aria-label="Danh sách tin mới nhất">
-            {visibleArticles.map((article) => (
+            {visibleArticles.map((article, index) => (
               <article className={styles.article} key={article.id}>
+                <span className={styles.dot} aria-hidden="true" />
                 {article.imageUrl && (
                   <Link
                     to={`/article/${encodeURIComponent(article.id || article.sourceUrl)}`}
@@ -56,9 +57,11 @@ function LatestNewsPage() {
                 )}
 
                 <div className={styles.body}>
-                  <div className={styles.meta}>
-                    <time>{timeAgo(article.publishedAt)}</time>
-                  </div>
+                  {(index + 1) % 5 !== 0 && (
+                    <div className={styles.meta}>
+                      <time>{timeAgo(article.publishedAt)}</time>
+                    </div>
+                  )}
                   <h2 className={styles.title}>
                     <Link
                       to={`/article/${encodeURIComponent(article.id || article.sourceUrl)}`}

@@ -13,7 +13,6 @@ function NewsFeedSection({ articles = [], highlightArticles = [] }: NewsFeedSect
     return (
         <section className={styles.section}>
             <div className={styles.newsFeed}>
-                <h2 className={styles.heading}>TIN TỨC MỚI</h2>
                 <ArticleList
                     articles={articles}
                     variant="horizontal"
