@@ -157,7 +157,7 @@ dantri-clone/
 ├── src/
 │   ├── assets/                      # Logo, icon, ảnh thay thế
 │   ├── config/
-│   │   ├── categories.js            # Danh sách chuyên mục + link RSS (nguồn duy nhất)
+│   │   ├── categories.ts            # Danh sách chuyên mục + link RSS (nguồn duy nhất)
 │   │   └── constants.js             # Số bài mỗi trang, tên key localStorage...
 │   ├── services/
 │   │   └── rssService.js            # Gọi RSS, chuyển sang JSON, chuẩn hóa dữ liệu
@@ -202,11 +202,11 @@ dantri-clone/
 │   ├── styles/
 │   │   └── global.css               # Biến màu, font, reset
 │   ├── App.jsx
-│   └── main.jsx
+│   └── main.tsx
 ├── eslint.config.js
 ├── index.html
 ├── package.json
-├── vite.config.js
+├── vite.config.ts
 └── README.md
 ```
 
@@ -230,8 +230,8 @@ Hình dung một nhà hàng: `services` là nhà kho lấy nguyên liệu, `util
 Chứa dữ liệu không thay đổi khi chạy, ví dụ danh sách chuyên mục và link RSS.
 
 ```js
-// config/categories.js
-export const CATEGORIES = [
+// config/categories.ts
+export const Categories = [
   { slug: "the-thao", name: "Thể thao", rss: "https://dantri.com.vn/rss/the-thao.rss" },
   { slug: "giao-duc", name: "Giáo dục", rss: "https://dantri.com.vn/rss/giao-duc.rss" },
 ];
