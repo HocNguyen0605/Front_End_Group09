@@ -4,7 +4,7 @@ import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { useFetchArticleContent } from "../../hooks/useFetchArticleContent";
 import { useFetchAllArticles } from "../../hooks/useFetchAllArticles";
 import { CATEGORIES } from "../../config/categories";
-import { formatDate } from "../../utils/formatDate";
+import { formatDateTime } from "../../utils/formatDate";
 import styles from "./ArticleDetail.module.css";
 
 function ArticleDetail() {
@@ -134,22 +134,28 @@ function ArticleDetail() {
 
     return (
         <div className={styles.page}>
-            {/* Breadcrumb */}
-            <nav className={styles.breadcrumb} aria-label="Breadcrumb">
-                <Link to="/">Trang chủ</Link>
-                <span>/</span>
-                {categoryPath ? (
-                    <Link to={categoryPath}>
-                        {article.feedCategory}
-                    </Link>
-                ) : (
-                    <span>{article.feedCategory || "Tin tức"}</span>
-                )}
-            </nav>
-
             <div className={styles.layout}>
                 {/* Nội dung bài viết */}
                 <article className={styles.article}>
+                    <div className={styles.topBar}>
+                        {/* Breadcrumb */}
+                        <nav className={styles.breadcrumb} aria-label="Breadcrumb">
+                            <Link to="/">Trang chủ</Link>
+                            <span>/</span>
+                            {categoryPath ? (
+                                <Link to={categoryPath}>
+                                    {article.feedCategory}
+                                </Link>
+                            ) : (
+                                <span>{article.feedCategory || "Tin tức"}</span>
+                            )}
+                        </nav>
+                        {article.publishedAt && (
+                            <time className={styles.publishTime}>
+                                {formatDateTime(article.publishedAt)}
+                            </time>
+                        )}
+                    </div>
                     <div
                         className={styles.articleToolbar}
                         role="toolbar"
@@ -179,20 +185,15 @@ function ArticleDetail() {
                         </p>
                     )}
 
-                    {/* Thông tin tác giả và ngày đăng */}
-                    <div className={styles.meta}>
-                        {article.authors?.length > 0 && (
+                    {/* Thông tin tác giả */}
+                    {article.authors?.length > 0 && (
+                        <div className={styles.meta}>
                             <span>
                                 Tác giả:{" "}
                                 <strong>{article.authors.join(", ")}</strong>
                             </span>
-                        )}
-                        {article.publishedAt && (
-                            <time>
-                                {formatDate(article.publishedAt)}
-                            </time>
-                        )}
-                    </div>
+                        </div>
+                    )}
 
                     {/* Ảnh bài viết */}
                     {showHeroImage && (
@@ -359,7 +360,7 @@ function ArticleDetail() {
                 <aside className={styles.sidebar}>
                     <section className={styles.latestNews} aria-labelledby="latest-news-title">
                         <h2 id="latest-news-title" className={styles.latestNewsTitle}>
-                            Tin mới trong {article.feedCategory || "chuyên mục"}
+                            Đọc nhiều trong {article.feedCategory || "chuyên mục"}
                         </h2>
                         {latestArticles.length > 0 ? (
                             <ol className={styles.latestNewsList}>
