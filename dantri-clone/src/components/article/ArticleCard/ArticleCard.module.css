@@ -26,8 +26,12 @@
 }
 
 .title {
-    font-size: 1.125rem;
-    line-height: 1.35;
+  margin: 0;
+  font-family: var(--font-family-base);
+  color: var(--font-category-primary);
+  font-size: var(--font-category-title-size);
+  font-weight: var(--font-category-title-weight);
+  line-height: var(--font-category-title-line-height);
 }
 
 .title a:hover {
@@ -35,12 +39,17 @@
 }
 
 .desc {
-    color: var(--color-text-secondary);
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+  margin-top: 6px;
+  font-family: var(--font-family-base);
+  color: var(--font-category-secondary);
+  font-size: var(--font-category-desc-size);
+  font-weight: var(--font-category-desc-weight);
+  line-height: var(--font-category-desc-line-height);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .horizontal {
@@ -71,6 +80,13 @@
     font-size: 1.125rem;
 }
 
+.horizontal .desc {
+  font-size: var(--font-category-desc-size);
+  font-weight: var(--font-category-desc-weight);
+  line-height: var(--font-category-desc-line-height);
+  color: var(--font-category-secondary);
+}   
+
 .large {
     gap: 10px;
     padding: 0;
@@ -81,9 +97,19 @@
     width: 100%;
 }
 
-.large .title {
-    font-size: 1.75rem;
-    line-height: 1.3;
+.large .title,
+.horizontal .title {
+  font-size: var(--font-category-title-size);
+  font-weight: var(--font-category-title-weight);
+  line-height: var(--font-category-title-line-height);
+}
+
+.large .desc,
+.part .desc {
+  font-size: var(--font-category-desc-size);
+  font-weight: var(--font-category-desc-weight);
+  line-height: var(--font-category-desc-line-height);
+  color: var(--font-category-secondary);
 }
 
 .small {
@@ -95,9 +121,12 @@
     width: 100%;
 }
 
-.small .title {
-    padding-top: 0;
-    font-size: 1rem;
+.small .title,
+.split .title {
+  padding-top: 0;
+  font-size: var(--font-category-side-size);
+  font-weight: var(--font-category-side-weight);
+  line-height: var(--font-category-side-line-height);
 }
 
 .compact {
@@ -149,6 +178,7 @@
 
 .split + .split {
     border-top: 1px solid var(--color-border);
+    padding-top: 20px;
     padding-top: 16px;
 }
 
