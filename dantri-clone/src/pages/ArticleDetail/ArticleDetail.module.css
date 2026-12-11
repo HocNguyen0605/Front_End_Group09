@@ -74,12 +74,20 @@
     line-height: 1.75;
 }
 
-/* Author and date */
+/* Author and audio player row */
+.authorAudioRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-bottom: 22px;
+}
+
 .meta {
     display: flex;
     flex-wrap: wrap;
     gap: 12px 24px;
-    margin-bottom: 24px;
     color: var(--color-text-muted);
     font-size: 0.875rem;
 }
