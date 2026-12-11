@@ -87,6 +87,7 @@
 .meta {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 12px 24px;
     color: var(--color-text-muted);
     font-size: 0.875rem;
@@ -94,6 +95,78 @@
 
 .meta strong {
     color: var(--color-text-primary);
+}
+
+.authorGroup {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.authorAvatars {
+    display: inline-flex;
+    align-items: center;
+}
+
+.authorAvatarLink {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid var(--color-background);
+    background: var(--color-surface);
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
+}
+
+.authorAvatarLink + .authorAvatarLink {
+    margin-left: -6px;
+}
+
+.authorAvatarLink:hover {
+    transform: scale(1.06);
+}
+
+.authorAvatarImg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.authorAvatarFallback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background: var(--color-brand-light);
+    color: var(--color-brand);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.authorNames {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    color: var(--color-text-primary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.authorNameLink {
+    color: var(--color-text-primary);
+    transition: color 0.15s ease;
+}
+
+.authorNameLink:hover {
+    color: var(--color-brand);
+    text-decoration: underline;
 }
 
 /* Hero image */
