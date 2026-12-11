@@ -7,6 +7,7 @@ import Search from "../pages/Search";
 import Saved from "../pages/Saved";
 import NotFound from "../pages/NotFound";
 import LatestNewsPage from "../pages/LatestNews";
+import AuthorPage from "../pages/Author";
 
 function AppRoutes() {
   return (
@@ -23,6 +24,11 @@ function AppRoutes() {
         <Route
           path="/article/:id"
           element={<ArticleDetail />}
+        />
+
+        <Route
+          path="/tac-gia/:slug"
+          element={<AuthorPage />}
         />
 
         <Route

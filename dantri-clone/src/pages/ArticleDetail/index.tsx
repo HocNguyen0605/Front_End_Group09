@@ -140,6 +140,9 @@ function ArticleDetail() {
                 ? `/category/${category.slug}`
                 : null;
 
+    const extractedAuthors = articleContent?.authors ?? [];
+    const fallbackAuthors = article.authors ?? [];
+
     return (
         <div className={styles.page}>
             <div className={styles.layout}>
@@ -189,12 +192,53 @@ function ArticleDetail() {
                     {/* Tác giả và thanh đọc báo */}
                     <div className={styles.authorAudioRow}>
                         <div className={styles.meta}>
-                            {article.authors?.length > 0 && (
+                            {extractedAuthors.length > 0 ? (
+                                <div className={styles.authorGroup}>
+                                    <div className={styles.authorAvatars}>
+                                        {extractedAuthors.map((author) => (
+                                            <Link
+                                                key={author.slug}
+                                                to={`/tac-gia/${author.slug}`}
+                                                state={{ author }}
+                                                className={styles.authorAvatarLink}
+                                                title={`Xem bài viết của ${author.name}`}
+                                                aria-label={`Trang tác giả ${author.name}`}
+                                            >
+                                                {author.avatarUrl ? (
+                                                    <img
+                                                        src={author.avatarUrl}
+                                                        alt={author.name}
+                                                        className={styles.authorAvatarImg}
+                                                    />
+                                                ) : (
+                                                    <span className={styles.authorAvatarFallback} aria-hidden="true">
+                                                        {author.name.charAt(0).toUpperCase()}
+                                                    </span>
+                                                )}
+                                            </Link>
+                                        ))}
+                                    </div>
+                                    <div className={styles.authorNames}>
+                                        {extractedAuthors.map((author, index) => (
+                                            <span key={author.slug}>
+                                                {index > 0 && ", "}
+                                                <Link
+                                                    to={`/tac-gia/${author.slug}`}
+                                                    state={{ author }}
+                                                    className={styles.authorNameLink}
+                                                >
+                                                    {author.name}
+                                                </Link>
+                                            </span>
+                                        ))}
+                                    </div>
+                                </div>
+                            ) : fallbackAuthors.length > 0 ? (
                                 <span>
                                     Tác giả:{" "}
-                                    <strong>{article.authors.join(", ")}</strong>
+                                    <strong>{fallbackAuthors.join(", ")}</strong>
                                 </span>
-                            )}
+                            ) : null}
                         </div>
                         <ArticleAudioPlayer
                             articleKey={articleKey}
