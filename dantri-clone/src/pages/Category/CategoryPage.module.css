@@ -1,6 +1,8 @@
 .page {
     padding-top: 20px;
     padding-bottom: 48px;
+    --font-family-base: "Inter", Arial, sans-serif;
+    font-family: var(--font-family-base);
     --category-layout-columns: minmax(0, 1fr) 300px;
     --category-layout-gap: 30px;
 }

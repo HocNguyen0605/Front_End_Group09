@@ -19,15 +19,25 @@
 .fill > * {
     flex: 1;
 }
-.row {
+.list.row {
     display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: row;
+    align-items: start;
+    gap: 0;
+    width: 100%;
 }
-.row > *               { padding-inline: 16px; }
-.row > :first-child    { padding-left: 16px; }
-.row > :last-child     { padding-right: 16px; }
-.row > * + *           { border-left: 1px solid var(--color-border); }
+
+.list.row > * {
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0 16px;
+}
+
+.list.row > * + * {
+    border-left: 1px solid var(--color-border);
+}
 
 .bottomArticles > div {
     display: grid !important;
