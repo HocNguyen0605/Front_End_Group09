@@ -25,7 +25,6 @@ function NewsFeedSection({ articles = [], highlightArticles = [], currentPage = 
                     variant="horizontal"
                     layout="stack"
                     emptyText="Chưa có bài viết trong chuyên mục này."
-                    context="category"
                 />
                 {articles.length > 0 && (
                     <div className={styles.feedControls}>

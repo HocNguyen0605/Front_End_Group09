@@ -10,13 +10,13 @@ import styles from "./HighlightSidebar.module.css";
 function HighlightSidebar({articles = [] }:HighlightSidebarProps) {
     const mainArticle: Article | undefined  = articles[0];
     const otherArticles = articles.slice(1);
-    
+
     return (
         <aside className={styles.sidebar}>
             <h2 className={styles.heading}>TIÊU ĐIỂM</h2>
             {mainArticle ? (
                 <div className={styles.mainArticle}>
-                    <ArticleCard article={mainArticle} variant="large" showDescription={false} context="category"/>
+                    <ArticleCard article={mainArticle} variant="large" showDescription={false}/>
                 </div>
             ) : (
                 <p className={styles.empty}>
@@ -26,7 +26,7 @@ function HighlightSidebar({articles = [] }:HighlightSidebarProps) {
 
             {otherArticles.length > 0 && (
                 <div className={styles.otherArticles}>
-                    <ArticleList articles={otherArticles} variant="split" layout="stack" context="category"/>
+                    <ArticleList articles={otherArticles} variant="split" layout="stack"/>
                 </div>
             )}
 
