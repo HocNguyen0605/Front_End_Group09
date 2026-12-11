@@ -6,16 +6,15 @@ interface ArticleCardProps {
     article: Article;
     variant?: ArticleVariant;
     showDescription?: boolean;
-    context?: "category";
 }
-
-function ArticleCard({ article, variant = "horizontal", showDescription, context }:ArticleCardProps) {
+function ArticleCard({ article, variant = "horizontal", showDescription }:ArticleCardProps) {
     const {
         title,
         description,
         imageUrl,
         feedCategory
     } = article;
+
     //  id và đường dẫn cho trang chi tiết
     const articleId = article.id || article.sourceUrl;
     const detailPath = `/article/${encodeURIComponent(articleId)}`;
@@ -23,23 +22,8 @@ function ArticleCard({ article, variant = "horizontal", showDescription, context
         showDescription ??
         ["large", "part", "subTopic", "horizontal"].includes(variant);
 
-     if (variant === "large" || variant === "split") {
-    console.log(
-        "[ArticleCard runtime]",
-        JSON.stringify({
-            articleTitle: article.title,
-            variant,
-            context: context ?? "undefined"
-        })
-    );
-    } 
-
     return (
-        <article
-            data-debug-context={context ?? "undefined"}
-            data-debug-category-class={styles.categoryCard ?? "undefined"}
-            className={`${styles.card} ${styles[variant]} ${context === "category" ? styles.categoryCard : ""}`}
-        >   
+        <article className={`${styles.card} ${styles[variant]}`}>
             {/* Ảnh bài viết */}
             {imageUrl && (
                 <Link

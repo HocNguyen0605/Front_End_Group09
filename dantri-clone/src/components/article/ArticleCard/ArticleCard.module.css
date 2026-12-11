@@ -40,6 +40,9 @@
     font-size: 0.875rem;
 }
 
+/* Variants */
+
+/* Nhóm xếp ngang (ảnh + chữ): khai báo chung, mỗi variant chỉ đặt --thumb-w riêng */
 .horizontal,
 .compact,
 .split,
@@ -48,34 +51,18 @@
     align-items: flex-start;
     gap: 16px;
 }
+:is(.horizontal, .compact, .split, .part, .hotNews, .subTopic) .thumb { flex: 0 0 var(--thumb-w); }
+:is(.horizontal, .compact, .split, .part,.hotNews, .subTopic) .body  { flex: 1; min-width: 0; }
 
-:is(.horizontal, .compact, .split, .part, .hotNews, .subTopic) .thumb {
-    flex: 0 0 var(--thumb-w);
-}
+.horizontal { --thumb-w: 240px; }
 
-:is(.horizontal, .compact, .split, .part, .hotNews, .subTopic) .body {
-    flex: 1;
-    min-width: 0;
-}
-
-.horizontal {
-    --thumb-w: 240px;
-}
-
-.large {
-    gap: 10px;
-}
-
-.large .title {
-    font-size: 1.75rem;
-    line-height: 1.3;
-}
+.large { gap: 10px; }
+.large .title { font-size: 1.75rem; line-height: 1.3; }
 
 .small .title,
 .compact .title {
     padding-top: 0;
-    font-size: 1rem;
-}
+    font-size: 1rem; }
 
 .compact {
     flex-direction: row-reverse;
@@ -84,23 +71,10 @@
 }
 .compact .meta { display: none; }
 
-.compact .meta {
-    display: none;
-}
+.split { --thumb-w: 30%; }
+.split .desc { -webkit-line-clamp: 2; line-clamp: 2; }
 
 /* Các variant nhỏ (gồm cả large): bỏ khung mặc định của .card */
-.large,
-.small,
-.compact,
-.split {
-    --thumb-w: 30%;
-}
-
-.split .desc {
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-}
-
 .large,
 .small,
 .compact,
@@ -109,6 +83,7 @@
     border-bottom: 0;
 }
 
+/* Đường kẻ phân cách giữa các thẻ liên tiếp trong cùng variant */
 .small + .small,
 .compact + .compact,
 .split + .split {
@@ -130,10 +105,7 @@
     padding: 24px 0;
     border-bottom: 1px solid var(--color-border);
 }
-
-.part:first-child {
-    padding-top: 0;
-}
+.part:first-child { padding-top: 0; }
 
 .part .body {
     display: flex;
@@ -148,73 +120,19 @@
     font-size: 0.95rem;
     line-height: 1.5;
 }
-
-.part:hover .title a {
-    color: var(--color-primary);
-}
-
+.part:hover .title a { color: var(--color-primary); }
 .part:last-child {
     border-bottom: 0;
     padding-bottom: 0;
 }
 
-/* HOT NEWS - HOMEPAGE */
 .hotNews {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-
-    /* Khoảng đệm ngang cho từng bài viết */
-    padding: 0 16px;
-
-    /* Không tạo border dưới */
-    border: 0;
-    box-sizing: border-box;
-}
-
-.hotNews {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-    min-width: 0;
     padding: 0;
-    border: 0;
-}
-
-.hotNews .thumb {
-    display: block;
-    flex: 0 0 auto;
-    width: 100%;
-}
-
-.hotNews .thumb img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 3 / 2;
-    object-fit: cover;
-}
-
-.hotNews .body {
-    flex: 0 0 auto;
-    width: 100%;
-    min-width: 0;
-}
-
-.hotNews .category {
-    display: block;
-    margin-bottom: 2px;
-    font-size: 0.9rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    color: var(--color-primary);
+    border-bottom: 0;
 }
 .hotNews .title {
     font-size: 1rem;
-    font-weight: 400;
-    line-height: 1.35;
-}
+    font-weight: 400;    }
 
 .category {
     font-size: 0.9rem;
@@ -223,29 +141,9 @@
     color: var(--color-primary);
 }
 .subTopic {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
     gap: 10px;
     padding: 0;
-    border: 0;
-}
-
-.subTopic .thumb {
-    flex: 0 0 auto;
-    width: 100%;
-}
-
-.subTopic .thumb img {
-    width: 100%;
-    aspect-ratio: 3 / 2;
-    object-fit: cover;
-}
-
-.subTopic .body {
-    flex: 0 0 auto;
-    width: 100%;
-    min-width: 0;
+    border-bottom: 0;
 }
 .subTopic .title {
     font-size: 1.0625rem;
@@ -257,107 +155,4 @@
     -webkit-line-clamp: 5;
     line-clamp: 5;
 }
-
-.subTopic:hover .title a {
-    color: var(--color-primary);
-}
-
-.category {
-    font-size: 0.9rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    color: var(--color-primary);
-}
-
-.categoryCard {
-    color: var(--font-category-primary);
-}
-
-.categoryCard .title {
-    font-family: inherit;
-    color: var(--font-category-primary);
-}
-
-.categoryCard .desc {
-    font-family: inherit;
-    color: var(--font-category-secondary);
-    font-size: var(--font-category-desc-size);
-    font-weight: var(--font-category-desc-weight);
-    line-height: var(--font-category-desc-line-height);
-}
-
-.categoryCard.large .thumb img,
-.categoryCard.small .thumb img,
-.categoryCard.split .thumb img,
-.categoryCard.horizontal .thumb img {
-    aspect-ratio: 3 / 2;
-}
-
-.categoryCard.horizontal {
-    --thumb-w: 252px;
-}
-
-.categoryCard.horizontal .title,
-.categoryCard.large .title {
-    font-family: inherit;
-    font-size: var(--font-category-title-size);
-    font-weight: var(--font-category-title-weight);
-    line-height: var(--font-category-title-line-height);
-}
-
-.categoryCard.horizontal .desc,
-.categoryCard.large .desc {
-    font-size: var(--font-category-desc-size);
-    font-weight: var(--font-category-desc-weight);
-    line-height: var(--font-category-desc-line-height);
-    color: var(--font-category-secondary);
-}
-
-.categoryCard.small .title {
-    padding-top: 0;
-    font-size: var(--font-category-side-size);
-    font-weight: var(--font-category-side-weight);
-    line-height: var(--font-category-side-line-height);
-}
-
-.categoryCard.split .title {
-    padding-top: 0;
-    font-size: var(--font-category-desc-size);
-    font-weight: var(--font-category-desc-weight);
-    line-height: var(--font-category-desc-line-height);
-}
-
-.categoryCard.split {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 40%);
-    grid-template-areas: "body thumb";
-    align-items: center;
-    column-gap: 12px;
-    row-gap: 0;
-}
-
-.categoryCard.split > .body {
-    grid-area: body;
-    width: 100%;
-    min-width: 0;
-}
-
-.categoryCard.split > .thumb {
-    grid-area: thumb;
-    display: block;
-    width: 100%;
-    min-width: 0;
-}
-
-.categoryCard.split > .thumb img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 3 / 2;
-    object-fit: cover;
-}
-
-@media (max-width: 576px) {
-    .categoryCard.horizontal {
-        --thumb-w: 40%;
-    }
-}
+.subTopic:hover .title a { color: var(--color-primary); }
