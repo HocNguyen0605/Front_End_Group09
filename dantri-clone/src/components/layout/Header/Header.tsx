@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { SubmitEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { FiSearch, FiUser, FiX } from "react-icons/fi";
+import { FiLogOut, FiSearch, FiUser, FiX } from "react-icons/fi";
+import { useLocalStorage } from "../../../hooks/useLocalStorage";
+import AuthModal from "../../auth/AuthModal";
 import ThemeToggle from "../../ui/ThemeToggle/index";
 import Navbar from "../Navbar/index";
 import styles from "./Header.module.css";
@@ -10,8 +12,15 @@ import WeatherWidget from "./WeatherWidget";
 const DTINEWS_URL = "https://dtinews.dantri.com.vn";
 const NOIVU_URL = "https://noivuxahoi.dantri.com.vn";
 
+interface MockUser {
+    name: string;
+    email: string;
+}
+
 function Header() {
     const [isSearchOpen, setIsSearchOpen] = useState(false);
+    const [isAuthOpen, setIsAuthOpen] = useState(false);
+    const [user, setUser] = useLocalStorage<MockUser | null>("mockAuthUser", null);
     const searchRef = useRef<HTMLDivElement>(null);
     const navigate = useNavigate();
     const [keyword, setKeyword] = useState("");
@@ -71,10 +80,17 @@ function Header() {
                 </a>
             </div>
 
-            {/* KHỐI PHẢI: Đăng nhập + kính lúp + theme */}
+            {/* Đăng nhập + kính lúp + chỉnh màu */}
             <div className={styles.actions}>
-                <button className={styles.loginButton}>
-                    <FiUser /> <span>Đăng nhập</span>
+                <button
+                    type="button"
+                    className={styles.loginButton}
+                    onClick={() => user ? setUser(null) : setIsAuthOpen(true)}
+                    aria-label={user ? "Đăng xuất" : "Đăng nhập"}
+                    title={user ? `Đăng xuất ${user.name}` : "Đăng nhập"}
+                >
+                    {user ? <FiLogOut /> : <FiUser />}
+                    <span>{user ? "Đăng xuất" : "Đăng nhập"}</span>
                 </button>
 
                 <div className={styles.searchWrapper} ref={searchRef}>
@@ -104,6 +120,12 @@ function Header() {
 </div>
             {/* Thanh danh mục */}
             <Navbar />
+            {isAuthOpen && (
+                <AuthModal
+                    onClose={() => setIsAuthOpen(false)}
+                    onLogin={setUser}
+                />
+            )}
         </header>
     );
 }
