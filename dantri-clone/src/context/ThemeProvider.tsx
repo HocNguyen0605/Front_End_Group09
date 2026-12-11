@@ -5,7 +5,7 @@ import { ThemeContext } from "./ThemeContext";
 import type { Theme, ThemeContextValue } from "./ThemeContext";
 
 const THEME_STORAGE_KEY = "theme";
-const THEMES: Theme[] = ["light", "dark"];
+const THEMES: Theme[] = ["light", "dark", "reading"];
 interface ThemeProviderProps {
     children: ReactNode;
 }
@@ -31,7 +31,9 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     }, [theme]);
 
     const toggleTheme = useCallback(() => {
-        setTheme(theme === "dark" ? "light" : "dark");
+        const nextTheme =
+            theme === "light" ? "dark" : theme === "dark" ? "reading" : "light";
+        setTheme(nextTheme);
     }, [theme, setTheme]);
 
     const value = useMemo<ThemeContextValue>(

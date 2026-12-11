@@ -118,6 +118,37 @@
     --shadow-card: 0 2px 14px rgba(0, 0, 0, 0.5);
 }
 
+/* Reading theme */
+:root[data-theme="reading"] {
+    color-scheme: light;
+
+    --color-disabled: #d9cfbb;
+
+    --color-text-primary: #342f27;
+    --color-text-secondary: #62594b;
+    --color-text-muted: #867b69;
+
+    --color-danger: #b8493f;
+    --color-danger-light: #f8e9df;
+
+    --color-background: #f5efdf;
+    --color-surface: #f8f2e6;
+    --color-surface-raised: #fffaf0;
+    --color-surface-hover: #eee5d2;
+    --color-border: #e1d7c3;
+    --color-border-strong: #cfc1a6;
+
+    --color-tint-gold: #eee2c3;
+    --color-tint-rose: #f4e3df;
+    --color-tint-gray: #eee9df;
+
+    --font-category-primary: var(--color-text-primary);
+    --font-category-secondary: var(--color-text-secondary);
+
+    --shadow-popup: 0 4px 12px rgba(69, 53, 27, 0.14);
+    --shadow-card: 0 2px 14px rgba(69, 53, 27, 0.1);
+}
+
 *,
 *::before,
 *::after {

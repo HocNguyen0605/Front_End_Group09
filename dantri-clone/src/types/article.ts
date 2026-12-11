@@ -15,9 +15,26 @@ export type ContentBlock =
     | { type: "quote"; text: string }
     | { type: "list"; ordered: boolean; items: string[] };
 
+export interface ArticleAuthor {
+    name: string;
+    slug: string;
+    profileUrl: string;
+    avatarUrl: string | null;
+}
+
+export interface AuthorProfile {
+    name: string;
+    slug: string;
+    profileUrl: string;
+    avatarUrl: string | null;
+    description: string;
+    articles: Article[];
+}
+
 export interface ArticleContent {
     title: string;
     summary: string;
+    authors?: ArticleAuthor[];
     content: ContentBlock[];
     stats: {
         paragraphCount: number;
