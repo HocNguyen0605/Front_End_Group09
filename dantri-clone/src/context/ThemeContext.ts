@@ -1,7 +1,7 @@
 import { createContext } from "react";
 import type { Dispatch, SetStateAction } from "react";
 
-export type Theme = "light" | "dark";
+export type Theme = "light" | "dark" | "reading";
 export interface ThemeContextValue {
     theme: Theme;
     isDark: boolean;

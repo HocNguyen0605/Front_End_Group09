@@ -15,6 +15,7 @@ interface SynthesizeArticleSpeechOptions {
     signal?: AbortSignal;
 }
 
+
 interface SynthesizeArticleSpeechResult {
     audioUrl: string;
     fromCache: boolean;
