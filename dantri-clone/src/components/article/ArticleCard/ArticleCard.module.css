@@ -4,8 +4,6 @@
     gap: 8px;
     padding: 16px;
     border-bottom: 1px solid var(--color-border);
-    min-width: 0;
-    box-sizing: border-box;
 }
 
 .thumb {
@@ -84,11 +82,16 @@
     align-items: center;
     --thumb-w: var(--compact-thumb, 40%);
 }
+.compact .meta { display: none; }
 
 .compact .meta {
     display: none;
 }
 
+/* Các variant nhỏ (gồm cả large): bỏ khung mặc định của .card */
+.large,
+.small,
+.compact,
 .split {
     --thumb-w: 30%;
 }
@@ -112,18 +115,15 @@
     border-top: 1px solid var(--color-border);
     padding-top: 20px;
 }
-
-:is(.large, .small, .compact, .split, .part, .hotNews, .subTopic)
-.thumb img {
+:is(.large, .small, .compact, .split, .part, .hotNews, .subTopic) .thumb img {
     aspect-ratio: 3 / 2;
 }
-
 .small:not(:last-child),
 .compact:not(:last-child),
 .split:not(:last-child) {
     padding-bottom: 20px;
 }
-
+/* Varient cho section third của trang Home*/
 .part {
     --thumb-w: clamp(120px, 45%, 292px);
     gap: 24px;
@@ -140,12 +140,10 @@
     flex-direction: column;
     gap: 8px;
 }
-
 .part .title {
-    font-size: 1rem;
+    font-size:  1rem;
     font-weight: 700;
 }
-
 .part .desc {
     font-size: 0.95rem;
     line-height: 1.5;
@@ -212,13 +210,18 @@
     text-transform: uppercase;
     color: var(--color-primary);
 }
-
 .hotNews .title {
     font-size: 1rem;
     font-weight: 400;
     line-height: 1.35;
 }
 
+.category {
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--color-primary);
+}
 .subTopic {
     display: flex;
     flex-direction: column;
@@ -244,12 +247,10 @@
     width: 100%;
     min-width: 0;
 }
-
 .subTopic .title {
     font-size: 1.0625rem;
     font-weight: 700;
 }
-
 .subTopic .desc {
     font-size: 0.95rem;
     line-height: 1.5;
