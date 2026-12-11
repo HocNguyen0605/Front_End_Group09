@@ -1,5 +1,6 @@
 import { WiDayCloudy } from "react-icons/wi";
 import styles from "./Header.module.css";
+import { useFetchWeather } from "../../../hooks/useFetchWeather";
 
 function formatToday(date = new Date()) {
     const day = date.getDay();
@@ -10,10 +11,14 @@ function formatToday(date = new Date()) {
 }
 interface WeatherWidgetProps {
     city?: string;
-    // TODO: lấy từ OpenWeather API, tạm thời để null
-    temperature?: number | null;
+    query?: string;
 }
-function WeatherWidget({ city = "Hà Nội", temperature = null }: WeatherWidgetProps) {
+
+function WeatherWidget({ city = "Hà Nội", query = "Hanoi,VN" }: WeatherWidgetProps) {
+    const { weather, error } = useFetchWeather(query);
+    const temperature = weather ? `${Math.round(weather.temperature)}°C` : "--°C";
+    const title = error ? error.message : weather?.description;
+
     return (
         <div className={styles.weather}>
             <div className={styles.weatherDate}>
@@ -23,9 +28,19 @@ function WeatherWidget({ city = "Hà Nội", temperature = null }: WeatherWidget
 
             <span className={styles.divider} aria-hidden="true" />
 
-            <div className={styles.weatherTemp}>
-                <WiDayCloudy aria-hidden="true" />
-                <span>{temperature === null ? "--" : Math.round(temperature)}°C</span>
+            <div className={styles.weatherTemp} title={title}>
+                {weather?.icon ? (
+                    <img
+                        className={styles.weatherIcon}
+                        src={`https://openweathermap.org/img/wn/${weather.icon}@2x.png`}
+                        alt={weather.description}
+                        width={36}
+                        height={36}
+                    />
+                ) : (
+                    <WiDayCloudy aria-hidden="true" />
+                )}
+                <span>{temperature}</span>
             </div>
         </div>
     );
