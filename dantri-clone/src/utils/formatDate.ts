@@ -28,7 +28,7 @@ const WEEKDAYS_VI = [
 ];
 
 //Format thu, ngay thang nam - gio:phut
-export function formatDateTime(value) {
+export function formatDateTime(value: DateInput) {
     const date = toDate(value);
     if (!date) return "";
     const weekday = WEEKDAYS_VI[date.getDay()];
