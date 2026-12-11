@@ -10,7 +10,7 @@
   font-family: var(--font-family-base);
   color: var(--font-category-primary);
   font-size: var(--font-category-label-size);
-  font-weight: var(--font-category-label-weight);
+  font-weight: 700;
   line-height: var(--font-category-label-line-height);
   text-transform: uppercase;
   padding-top: 20px;
