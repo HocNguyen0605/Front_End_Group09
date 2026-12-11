@@ -1,49 +1,32 @@
-.actions {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
 .header {
+    position: relative;
+    z-index: 200;
     width: 100%;
     background-color: var(--color-background);
 }
 
-/* Partner links */
-.partnerBar {
-    background-color: var(--color-surface);
-    border-bottom: 1px solid var(--color-border);
-}
 .container {
     width: 100%;
     max-width: var(--container-width);
     margin-inline: auto;
     padding-inline: var(--page-gutter);
 }
-.partnerBar .container {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 20px;
-    min-height: 36px;
-}
-.partnerLink {
-    color: var(--color-text-secondary);
-    font-size: 13px;
-    font-weight: 600;
-    transition: color 0.2s ease;
-}
-.partnerLink:hover {
-    color: var(--color-primary);
-}
 
-/* Main header */
+/* Main header: trái - giữa - phải */
 .mainHeader .container {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
     gap: 24px;
-    padding-block: 20px;
+    padding-block: 16px;
 }
+
+.left {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+}
+
 .logo {
     color: var(--color-brand);
     font-size: 36px;
@@ -52,20 +35,158 @@
     white-space: nowrap;
 }
 
-/* Search */
-.search {
+/* Đường kẻ đứng dùng chung */
+.divider {
+    width: 1px;
+    height: 24px;
+    background-color: var(--color-border-strong);
+    flex-shrink: 0;
+}
+
+/* Thời tiết */
+.weather {
     display: flex;
     align-items: center;
-    width: min(100%, 360px);
+    gap: 14px;
+}
+
+.weatherDate {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    line-height: 1.35;
+    white-space: nowrap;
+}
+
+.weatherTemp {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--color-text-primary);
+    font-size: 16px;
+    white-space: nowrap;
+}
+
+.weatherTemp svg {
+    width: 30px;
+    height: 30px;
+    color: var(--color-text-muted);
+}
+
+/* Chuyên trang */
+.partners {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.partnerLink {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-text-primary);
+    font-size: 16px;
+    white-space: nowrap;
+}
+
+.partnerLinkAccent {
+    color: var(--color-primary);
+}
+
+.partnerLink:hover {
+    text-decoration: underline;
+}
+
+.partnerBadge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    color: var(--color-on-brand);
+    background-color: var(--color-brand);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.badgeNoivu {
+    font-size: 16px;
+    font-weight: 900;
+}
+
+/* Hành động bên phải */
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.loginButton,
+.iconButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     height: 40px;
+    padding: 0 8px;
+    border: none;
+    border-radius: 5px;
+    color: var(--color-text-secondary);
+    background: none;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.iconButton {
+    width: 40px;
+    padding: 0;
+    color: var(--color-text-primary);
+}
+
+.loginButton:hover,
+.iconButton:hover {
+    color: var(--color-primary);
+    background-color: var(--color-surface-hover);
+}
+
+.loginButton svg {
+    width: 20px;
+    height: 20px;
+}
+
+.iconButton svg {
+    width: 22px;
+    height: 22px;
+}
+
+/* Ô tìm kiếm bật ra khi bấm kính lúp */
+.searchWrapper {
+    position: relative;
+}
+
+.searchPopup {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 300;
+    display: flex;
+    width: min(360px, calc(100vw - 2 * var(--page-gutter)));
+    height: 44px;
     border: 1px solid var(--color-border);
     border-radius: 5px;
     overflow: hidden;
+    background-color: var(--color-surface-raised);
+    box-shadow: var(--shadow-popup);
+    animation: searchIn 0.18s ease;
 }
-.search input {
+
+.searchPopup input {
     flex: 1;
     min-width: 0;
-    height: 100%;
     padding-inline: 12px;
     border: none;
     outline: none;
@@ -73,44 +194,50 @@
     color: var(--color-text-primary);
     background-color: transparent;
 }
-.search button {
+
+.searchPopup button {
     display: flex;
     align-items: center;
     justify-content: center;
     width: 44px;
-    height: 100%;
     border: none;
     color: var(--color-on-primary);
     background-color: var(--color-primary);
+    cursor: pointer;
 }
-.search button:hover {
+
+.searchPopup button:hover {
     opacity: 0.85;
 }
-.search button svg {
+
+.searchPopup button svg {
     width: 18px;
     height: 18px;
 }
 
+@keyframes searchIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .searchPopup { animation: none; }
+}
+
 /* Responsive */
+@media (max-width: 1024px) {
+    .left { gap: 20px; }
+    .partners { display: none; }
+}
+
+@media (max-width: 768px) {
+    .weatherDate { display: none; }
+    .weather .divider { display: none; }
+    .loginButton span { display: none; }
+}
+
 @media (max-width: 576px) {
-    .partnerBar .container {
-        justify-content: flex-start;
-        gap: 14px;
-        overflow-x: auto;
-    }
-    .mainHeader .container {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 14px;
-    }
-    .logo {
-        font-size: 30px;
-    }
-    .search {
-        flex: 1;
-        width: auto;
-    }
-    .actions {
-        width: 100%;
-    }
+    .mainHeader .container { gap: 12px; }
+    .logo { font-size: 28px; }
+    .weather { display: none; }
 }
