@@ -1,0 +1,142 @@
+.popover {
+    position: absolute;
+    top: 0;
+    left: calc(100% + 14px);
+    z-index: 20;
+    width: 380px;
+    max-width: min(380px, calc(100vw - 32px));
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface-raised);
+    box-shadow: var(--shadow-card);
+    color: var(--color-text-primary);
+    text-align: left;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.headerTitle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.headerTitle h2 {
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.icon {
+    color: var(--color-brand);
+    font-size: 1.25rem;
+}
+
+.closeButton {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-text-secondary);
+    font-size: 1.4rem;
+    line-height: 1;
+}
+
+.closeButton:hover {
+    background: var(--color-surface-hover);
+}
+
+.content {
+    max-height: 420px;
+    overflow-y: auto;
+    padding: 16px;
+}
+
+.articleTitle {
+    margin-bottom: 14px;
+    color: var(--color-text-primary);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.summary {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.7;
+    white-space: pre-line;
+}
+
+.loading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 0;
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+}
+
+.spinner {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    border: 2px solid var(--color-border);
+    border-top-color: var(--color-brand);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+.error {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    color: var(--color-danger);
+    font-size: 0.875rem;
+}
+
+.error button {
+    align-self: flex-start;
+    padding: 7px 14px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--color-brand);
+    color: var(--color-on-brand);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.footer {
+    padding: 10px 16px;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 576px) {
+    .popover {
+        position: fixed;
+        top: auto;
+        right: 12px;
+        bottom: 20px;
+        left: 12px;
+        width: auto;
+        max-width: none;
+    }
+}
