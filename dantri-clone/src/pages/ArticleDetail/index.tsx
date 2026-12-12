@@ -253,6 +253,15 @@ function ArticleDetail() {
                         >
                             <FiBookmark aria-hidden="true" />
                         </button>
+                        <button
+                            type="button"
+                            className={`${styles.toolbarButton} ${isBilingual ? styles.toolbarButtonSaved : ""}`}
+                            onClick={() => setIsBilingual((on) => !on)}
+                            aria-pressed={isBilingual}
+                            title="Chế độ song ngữ"
+                        >
+                            <FiColumns aria-hidden="true" />
+                        </button>
                         {isSummaryOpen && (
                             <AISummaryPopover
                                 title={article.title}
