@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { CATEGORIES } from "../../config/categories";
 import { useFetchRss } from "../../hooks/useFetchRss";
 import { getRssByDate } from "../../services/getRss";
@@ -10,6 +10,7 @@ import FeaturedSection from "../../pages/Category/FeaturedSection/FeaturedSectio
 import NewsFeedSection from "../../pages/Category/NewsFeedSection/NewsFeedSection";
 import type { DateRange } from "./DateRangePicker/DateRangePicker";
 import styles from "./CategoryPage.module.css";
+import SubcategoryHighlights from "./SubcategoryHighlights/SubcategoryHighlights";
 
 const PAGE_ONE_SIZE = 13;
 const PAGE_SIZE = 20;
@@ -21,7 +22,6 @@ interface CategoryPageContentProps {
 
 function CategoryPage() {
     const {slug} = useParams();
-    
     return(
         <CategoryPageContent key={slug?? "Không tìm thấy thông tin"} slug={slug}/>
     );
@@ -31,6 +31,8 @@ function CategoryPageContent({ slug }: CategoryPageContentProps) {
     const [selectedPage, setSelectedPage] = useState(1);
     const [selectedDatePage, setSelectedDatePage] = useState(1);
     const [dateRange, setDateRange] = useState<DateRange | null>(null);
+    const [searchParams] = useSearchParams();
+    const isSubcategoryPage = searchParams.has("subcategory");
     const currentCategory = CATEGORIES.find((item) => item.slug === slug);
     const {articles, loading, error} = useFetchRss(currentCategory?.rss);
     const articleList = articles;
@@ -125,6 +127,12 @@ function CategoryPageContent({ slug }: CategoryPageContentProps) {
                         </>
                     )}
                     </>
+                )}
+                {!isSubcategoryPage && !loading && !error && articleList.length > 0 && currentCategory.children && currentCategory.children.length > 0 && (
+                    <SubcategoryHighlights
+                        category={currentCategory}
+                        articles={articleList}
+                    />
                 )}
             </div>
         </main>
