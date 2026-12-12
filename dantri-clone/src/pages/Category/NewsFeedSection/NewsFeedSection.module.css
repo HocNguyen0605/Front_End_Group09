@@ -140,6 +140,23 @@
     gap: var(--category-layout-gap);
 }
 
+.dateRangeLabel {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    color: var(--font-category-secondary);
+    font-size: 13px;
+    line-height: 20px;
+}
+
+.dateRangeLabel svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    color: var(--color-brand);
+}
+
 @media (max-width: 900px) {
     .paginatedSection {
         grid-template-columns: 1fr;
