@@ -7,10 +7,7 @@ function ThirdRight(){
         category.slug!== "o-to-xe-may"&&
         category.slug!== "thoi-su"&&
         category.slug!== "doi-song"&&
-        category.slug!== "du-lich"&&
-        category.slug!== "kinh-doanh"
-
-
+        category.slug!== "du-lich"
     )
     return(
         <>
