@@ -1,0 +1,20 @@
+{
+  "rewrites": [
+    {
+      "source": "/rss/:path*",
+      "destination": "https://dantri.com.vn/rss/:path*"
+    },
+    {
+      "source": "/api/article-proxy/:path*",
+      "destination": "https://dantri.com.vn/:path*"
+    },
+    {
+      "source": "/api/tts/:path*",
+      "destination": "https://api.elevenlabs.io/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

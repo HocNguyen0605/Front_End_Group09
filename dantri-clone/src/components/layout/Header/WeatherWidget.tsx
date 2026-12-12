@@ -1,4 +1,6 @@
 import { WiDayCloudy } from "react-icons/wi";
+import { useLocation } from "react-router-dom";
+import { useState } from "react";
 import styles from "./Header.module.css";
 import { useFetchWeather } from "../../../hooks/useFetchWeather";
 
@@ -9,12 +11,21 @@ function formatToday(date = new Date()) {
     const mm = String(date.getMonth() + 1).padStart(2, "0");
     return `${weekday}, ${dd}/${mm}/${date.getFullYear()}`;
 }
-interface WeatherWidgetProps {
-    city?: string;
-    query?: string;
-}
 
-function WeatherWidget({ city = "Hà Nội", query = "Hanoi,VN" }: WeatherWidgetProps) {
+const CITIES = [
+    { city: "Hà Nội", query: "Hanoi,VN" },
+    { city: "TP. HCM", query: "Ho Chi Minh City,VN" },
+];
+
+function WeatherWidget() {
+    const location = useLocation();
+    const [cityState, setCityState] = useState({ key: location.key, index: 0 });
+
+    if (cityState.key !== location.key) {
+        setCityState({ key: location.key, index: (cityState.index + 1) % CITIES.length });
+    }
+
+    const { city, query } = CITIES[cityState.index];
     const { weather, error } = useFetchWeather(query);
     const temperature = weather ? `${Math.round(weather.temperature)}°C` : "--°C";
     const title = error ? error.message : weather?.description;
