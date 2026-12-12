@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { SubmitEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { FiSearch, FiUser, FiX } from "react-icons/fi";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { FiChevronDown, FiSearch, FiUser, FiX } from "react-icons/fi";
+import { useAuth } from "../../../hooks/useAuth";
+import AuthModal from "../../auth/AuthModal";
 import ThemeToggle from "../../ui/ThemeToggle/index";
 import Navbar from "../Navbar/index";
 import styles from "./Header.module.css";
@@ -10,37 +12,71 @@ import WeatherWidget from "./WeatherWidget";
 const DTINEWS_URL = "https://dtinews.dantri.com.vn";
 const NOIVU_URL = "https://noivuxahoi.dantri.com.vn";
 
+function getAvatarInitial(name: string): string {
+    const trimmed = name.trim();
+    return trimmed ? trimmed.charAt(0).toUpperCase() : "U";
+}
+
+function getShortName(name: string): string {
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    return parts.length > 0 ? parts[parts.length - 1] : name;
+}
 function Header() {
     const [isSearchOpen, setIsSearchOpen] = useState(false);
+    const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+    const { user, isAuthOpen, openAuthModal, closeAuthModal, logout } = useAuth();
     const searchRef = useRef<HTMLDivElement>(null);
+    const userMenuRef = useRef<HTMLDivElement>(null);
     const navigate = useNavigate();
+    const location = useLocation();
     const [keyword, setKeyword] = useState("");
+
     useEffect(() => {
-        if (!isSearchOpen) return;
+        if (!isSearchOpen && !isUserMenuOpen) return;
 
         function handleClickOut(event: MouseEvent) {
-            if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
+            const target = event.target as Node;
+            if (isSearchOpen && searchRef.current && !searchRef.current.contains(target)) {
                 setIsSearchOpen(false);
             }
+            if (isUserMenuOpen && userMenuRef.current && !userMenuRef.current.contains(target)) {
+                setIsUserMenuOpen(false);
+            }
         }
-
+        function handleKeyDown(event: KeyboardEvent) {
+            if (event.key === "Escape") {
+                setIsSearchOpen(false);
+                setIsUserMenuOpen(false);
+            }
+        }
         document.addEventListener("mousedown", handleClickOut);
+        document.addEventListener("keydown", handleKeyDown);
         return () => {
             document.removeEventListener("mousedown", handleClickOut);
+            document.removeEventListener("keydown", handleKeyDown);
         };
-    }, [isSearchOpen]);
+    }, [isSearchOpen, isUserMenuOpen]);
+
     function handleSearch(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
-
         const searchValue = keyword.trim();
-
         if (!searchValue) return;
         setIsSearchOpen(false);
         navigate(
             `/search?q=${encodeURIComponent(searchValue)}`
         );
     }
-
+    function handleNavigateAccount(path: string) {
+        setIsUserMenuOpen(false);
+        navigate(path);
+    }
+    function handleLogout() {
+        setIsUserMenuOpen(false);
+        logout();
+        if (location.pathname.startsWith("/tai-khoan")) {
+            navigate("/");
+        }
+    }
     return (
         <header className={styles.header}>
             <div className={styles.mainHeader}>
@@ -71,11 +107,77 @@ function Header() {
                 </a>
             </div>
 
-            {/* KHỐI PHẢI: Đăng nhập + kính lúp + theme */}
+            {/* Đăng nhập + kính lúp + chỉnh màu */}
             <div className={styles.actions}>
-                <button className={styles.loginButton}>
-                    <FiUser /> <span>Đăng nhập</span>
-                </button>
+                {user ? (
+                    <div className={styles.userMenuWrapper} ref={userMenuRef}>
+                        <button
+                            type="button"
+                            className={styles.userTrigger}
+                            onClick={() => setIsUserMenuOpen((open) => !open)}
+                            aria-expanded={isUserMenuOpen}
+                            aria-haspopup="menu"
+                        >
+                            <span className={styles.userAvatar} aria-hidden="true">
+                                {getAvatarInitial(user.name)}
+                            </span>
+                            <span className={styles.userGreeting}>
+                                Chào, <strong>{getShortName(user.name)}</strong>
+                            </span>
+                            <FiChevronDown
+                                className={`${styles.userChevron} ${isUserMenuOpen ? styles.userChevronOpen : ""}`}
+                            />
+                        </button>
+
+                        {isUserMenuOpen && (
+                            <div className={styles.userDropdown} role="menu">
+                                <button
+                                    type="button"
+                                    role="menuitem"
+                                    className={styles.userDropdownItem}
+                                    onClick={() => handleNavigateAccount("/tai-khoan/thong-tin")}
+                                >
+                                    Thông tin tài khoản
+                                </button>
+                                <button
+                                    type="button"
+                                    role="menuitem"
+                                    className={styles.userDropdownItem}
+                                    onClick={() => handleNavigateAccount("/tai-khoan/bai-viet-da-luu")}
+                                >
+                                    Bài viết đã lưu
+                                </button>
+                                <button
+                                    type="button"
+                                    role="menuitem"
+                                    className={styles.userDropdownItem}
+                                    onClick={() => handleNavigateAccount("/tai-khoan/tac-gia-dang-theo-doi")}
+                                >
+                                    Tác giả đang theo dõi
+                                </button>
+                                <div className={styles.userDropdownDivider} />
+                                <button
+                                    type="button"
+                                    role="menuitem"
+                                    className={`${styles.userDropdownItem} ${styles.userDropdownLogout}`}
+                                    onClick={handleLogout}
+                                >
+                                    Đăng xuất
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                ) : (
+                    <button
+                        type="button"
+                        className={styles.loginButton}
+                        onClick={openAuthModal}
+                        aria-label="Đăng nhập"
+                    >
+                        <FiUser />
+                        <span>Đăng nhập</span>
+                    </button>
+                )}
 
                 <div className={styles.searchWrapper} ref={searchRef}>
                     <button className={styles.searchButton}
@@ -104,6 +206,9 @@ function Header() {
 </div>
             {/* Thanh danh mục */}
             <Navbar />
+            {isAuthOpen && (
+                <AuthModal onClose={closeAuthModal} />
+            )}
         </header>
     );
 }
