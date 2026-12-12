@@ -6,8 +6,13 @@ export interface Weather {
     description: string;
     icon: string;
 }
+const CACHE_TTL = 5 * 60 * 1000;
+const cache = new Map<string, { time: number; weather: Weather }>();
 
 export async function fetchWeather(query: string): Promise<Weather> {
+    const cached = cache.get(query);
+    if (cached && Date.now() - cached.time < CACHE_TTL) return cached.weather;
+
     const apiKey = import.meta.env.VITE_OPENWEATHER_API_KEY?.trim();
     if (!apiKey) {
         throw new Error("Chưa cấu hình");
@@ -26,9 +31,11 @@ export async function fetchWeather(query: string): Promise<Weather> {
     }
 
     const data = await response.json();
-    return {
+    const weather: Weather = {
         temperature: data.main.temp,
         description: data.weather?.[0]?.description ?? "",
         icon: data.weather?.[0]?.icon ?? "",
     };
+    cache.set(query, { time: Date.now(), weather });
+    return weather;
 }
