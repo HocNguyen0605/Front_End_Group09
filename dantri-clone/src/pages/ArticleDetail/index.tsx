@@ -1,5 +1,4 @@
 import { Link, useLocation, useParams } from "react-router-dom";
-import { FiBookmark, FiColumns } from "react-icons/fi";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { useFetchArticleContent } from "../../hooks/useFetchArticleContent";
 import { useFetchAllArticles } from "../../hooks/useFetchAllArticles";
@@ -9,8 +8,18 @@ import { buildArticleSpeechText } from "../../services/ttsService";
 import ArticleAudioPlayer from "./components/ArticleAudioPlayer";
 import styles from "./ArticleDetail.module.css";
 import type { Article } from "../../types/article";
-import { useState } from "react";
+<<<<<<< HEAD
+import { FiBookmark, FiZap, FiColumns } from "react-icons/fi";
+import { useRef, useState } from "react";
+import { summarizeArticle } from "../../services/aiSummaryService";
+import AISummaryPopover from "./components/AISummaryPopover";
 import BilingualView from "./components/BilingualView";
+=======
+import { FiBookmark, FiZap } from "react-icons/fi";
+import { useRef, useState } from "react";
+import { summarizeArticle } from "../../services/aiSummaryService";
+import AISummaryPopover from "./components/AISummaryPopover";
+>>>>>>> origin/23130238_VuChauHoaiPhong
 
 interface LocationState {
     article?: Article;
@@ -56,6 +65,13 @@ function ArticleDetail() {
         Boolean(article?.imageUrl) &&
         !contentLoading &&
         !hasInlineImages;
+    const [isSummaryOpen, setIsSummaryOpen] = useState(false);
+    const [summary, setSummary] = useState("");
+    const [summaryLoading, setSummaryLoading] = useState(false);
+    const [summaryError, setSummaryError] = useState<string | null>(null);
+    const [summaryArticleKey, setSummaryArticleKey] = useState("");
+    const summaryRequestId = useRef(0);
+    const summaryRequestKey = useRef<string | null>(null);
 
     function handleSaveArticle() {
         if (!article) return;
@@ -134,6 +150,57 @@ function ArticleDetail() {
         (item) => item.name === article.feedCategory
     );
     const articleKey = article.id || article.sourceUrl;
+    
+    async function handleSummaryRequest() {
+    if (!articleContent || contentLoading || summaryRequestKey.current === articleKey) {
+        return;
+    }
+    if (summaryArticleKey === articleKey && summary) {
+        return;
+    }
+
+    const requestId = ++summaryRequestId.current;
+    summaryRequestKey.current = articleKey;
+    setSummaryArticleKey(articleKey);
+    setSummary("");
+    setSummaryError(null);
+    setSummaryLoading(true);
+    try {
+        const result = await summarizeArticle(articleContent);
+
+        if (requestId === summaryRequestId.current) {
+            setSummary(result);
+        }
+    } catch (error) {
+        if (requestId === summaryRequestId.current) {
+            setSummaryError(
+                error instanceof Error
+                    ? error.message
+                    : "Không thể tóm tắt bài báo."
+            );
+        }
+    } finally {
+        if (requestId === summaryRequestId.current) {
+            setSummaryLoading(false);
+            summaryRequestKey.current = null;
+        }
+    }
+    }
+
+    function handleSummaryToggle() {
+        if (isSummaryOpen) {
+            setIsSummaryOpen(false);
+            return;
+        }
+        setIsSummaryOpen(true);
+        if (
+            summaryArticleKey !== articleKey ||
+            (!summary && !summaryLoading)
+        ) {
+            handleSummaryRequest();
+        }
+    }
+
     const speechText = buildArticleSpeechText(article, articleContent);
     const categoryPath = category?.slug === "trang-chu"
         ? "/"
@@ -170,11 +237,19 @@ function ArticleDetail() {
                             </time>
                         )}
                     </div>
-                    <div
-                        className={styles.articleToolbar}
-                        role="toolbar"
-                        aria-label="Thao tác bài viết"
-                    >
+                    <div className={styles.articleToolbar} role="toolbar" aria-label="Thao tác bài viết">
+                        <button
+                            type="button"
+                            className={`${styles.toolbarButton} ${isSummaryOpen ? styles.toolbarButtonActive : ""}`}
+                            onClick={handleSummaryToggle}
+                            disabled={contentLoading || !articleContent}
+                            aria-label="Tóm tắt nội dung bằng AI"
+                            aria-expanded={isSummaryOpen}
+                            title="Tóm tắt bằng AI"
+                        >
+                            <FiZap aria-hidden="true" />
+                        </button>
+                        <span className={styles.toolbarDivider}></span>
                         <button
                             type="button"
                             className={`${styles.toolbarButton} ${isSaved ? styles.toolbarButtonSaved : ""}`}
@@ -185,6 +260,17 @@ function ArticleDetail() {
                         >
                             <FiBookmark aria-hidden="true" />
                         </button>
+                        {isSummaryOpen && (
+                            <AISummaryPopover
+                                title={article.title}
+                                summary={summaryArticleKey === articleKey ? summary : ""}
+                                loading={summaryArticleKey === articleKey && summaryLoading}
+                                error={summaryArticleKey === articleKey ? summaryError : null}
+                                onClose={() => setIsSummaryOpen(false)}
+                                onRetry={handleSummaryRequest}
+                            />
+                        )}
+<<<<<<< HEAD
                         <button
                             type="button"
                             className={`${styles.toolbarButton} ${isBilingual ? styles.toolbarButtonSaved : ""}`}
@@ -194,6 +280,8 @@ function ArticleDetail() {
                         >
                             <FiColumns aria-hidden="true" />
                         </button>
+=======
+>>>>>>> origin/23130238_VuChauHoaiPhong
                     </div>
 
                     {/* Tiêu đề */}
