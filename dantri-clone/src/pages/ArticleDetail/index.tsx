@@ -13,6 +13,7 @@ import { useRef, useState } from "react";
 import { summarizeArticle } from "../../services/aiSummaryService";
 import AISummaryPopover from "./components/AISummaryPopover";
 import BilingualView from "./components/BilingualView";
+
 interface LocationState {
     article?: Article;
 }
@@ -271,6 +272,15 @@ function ArticleDetail() {
                                 onRetry={handleSummaryRequest}
                             />
                         )}
+                        <button
+                            type="button"
+                            className={`${styles.toolbarButton} ${isBilingual ? styles.toolbarButtonSaved : ""}`}
+                            onClick={() => setIsBilingual((on) => !on)}
+                            aria-pressed={isBilingual}
+                            title="Chế độ song ngữ"
+                        >
+                            <FiColumns aria-hidden="true" />
+                        </button>
                     </div>
 
                     {/* Tiêu đề */}
@@ -554,8 +564,8 @@ function ArticleDetail() {
                     </section>
                 </aside>
             </div>
-        </div>
-    );
+         </div>
+    ); 
 }
 
 export default ArticleDetail;

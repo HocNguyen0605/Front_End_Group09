@@ -123,6 +123,16 @@
 .split:not(:last-child) {
     padding-bottom: 20px;
 }
+
+.featuredBottomCard.small + .featuredBottomCard.small {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.featuredBottomCard.small:not(:last-child) {
+    padding-bottom: 0;
+}
+
 /* Varient cho section third của trang Home*/
 .part {
     --thumb-w: clamp(120px, 45%, 292px);
