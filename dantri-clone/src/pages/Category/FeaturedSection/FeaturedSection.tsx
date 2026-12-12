@@ -31,7 +31,7 @@ function FeaturedSection({ articles = [] }: FeaturedSectionProps){
 
                 {bottomArticles.length > 0 && (
                     <div className={styles.bottomArticles}>
-                        <ArticleList articles={bottomArticles} variant="small" layout="grid"/>
+                        <ArticleList articles={bottomArticles} variant="small" layout="grid" context="featured-bottom"/>
                     </div>
                 )}
             </div>

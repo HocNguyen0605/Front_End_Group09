@@ -7,7 +7,7 @@ interface ArticleListProps {
     variant?: ArticleVariant;
     layout?: ArticleLayout;
     emptyText?: string;
-    context?: "category";
+    context?: "category" | "featured-bottom";
 }
 
 function ArticleList({
