@@ -8,6 +8,7 @@ import Saved from "../pages/Saved";
 import NotFound from "../pages/NotFound";
 import LatestNewsPage from "../pages/LatestNews";
 import AuthorPage from "../pages/Author";
+import AccountPage from "../pages/Account";
 
 function AppRoutes() {
   return (
@@ -40,6 +41,9 @@ function AppRoutes() {
           path = "saved"
           element={<Saved />}
         />
+
+        <Route path="/tai-khoan" element={<AccountPage />} />
+        <Route path="/tai-khoan/:tab" element={<AccountPage />} />
 
         <Route
           path = "*"

@@ -2,34 +2,23 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { FiEye, FiEyeOff, FiX } from "react-icons/fi";
+import { useAuth } from "../../hooks/useAuth";
 import styles from "./AuthModal.module.css";
 
 type AuthTab = "login" | "register";
 
-interface MockUser {
-    name: string;
-    email: string;
-}
-
 interface AuthModalProps {
     onClose: () => void;
-    onLogin: (user: MockUser) => void;
 }
-
-const MOCK_ACCOUNT = {
-    email: "demo",
-    password: "dantri123",
-    name: "demo",
-};
-
-function AuthModal({ onClose, onLogin }: AuthModalProps) {
+function AuthModal({ onClose }: AuthModalProps) {
+    const { login, register } = useAuth();
     const [activeTab, setActiveTab] = useState<AuthTab>("login");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [name, setName] = useState("");
     const [showPassword, setShowPassword] = useState(false);
     const [loginError, setLoginError] = useState("");
-    const [registerMessage, setRegisterMessage] = useState("");
+    const [registerError, setRegisterError] = useState("");
 
     useEffect(() => {
         const previousOverflow = document.body.style.overflow;
@@ -49,28 +38,31 @@ function AuthModal({ onClose, onLogin }: AuthModalProps) {
     function selectTab(tab: AuthTab) {
         setActiveTab(tab);
         setLoginError("");
-        setRegisterMessage("");
+        setRegisterError("");
     }
 
     function handleLogin(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         setLoginError("");
 
-        if (
-            email.trim().toLowerCase() !== MOCK_ACCOUNT.email ||
-            password !== MOCK_ACCOUNT.password
-        ) {
-            setLoginError("Email hoặc mật khẩu không chính xác.");
+        const result = login(email, password);
+        if (!result.success) {
+            setLoginError(result.error || "Email hoặc mật khẩu không chính xác.");
             return;
         }
 
-        onLogin({ name: MOCK_ACCOUNT.name, email: MOCK_ACCOUNT.email });
         onClose();
     }
-    // đk 
+
     function handleRegister(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        setRegisterMessage("");
+        setRegisterError("");
+        const result = register(name, email, password);
+        if (!result.success) {
+            setRegisterError(result.error || "Không thể đăng ký tài khoản.");
+            return;
+        }
+        onClose();
     }
 
     return createPortal(
@@ -246,9 +238,9 @@ function AuthModal({ onClose, onLogin }: AuthModalProps) {
                             </button>
                         </div>
 
-                        {registerMessage && (
-                            <p className={styles.infoMessage} role="status">
-                                {registerMessage}
+                        {registerError && (
+                            <p className={styles.errorMessage} role="alert">
+                                {registerError}
                             </p>
                         )}
                         <button type="submit" className={styles.submitButton}>
