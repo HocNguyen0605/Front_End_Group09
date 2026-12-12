@@ -665,3 +665,9 @@
 .content li {
     margin-bottom: 8px;
 }
+.layoutWide {
+    grid-template-columns: minmax(0, 1fr);
+}
+.layoutWide .sidebar {
+    display: none;
+}

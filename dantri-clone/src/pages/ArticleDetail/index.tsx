@@ -44,6 +44,7 @@ function ArticleDetail() {
         error: contentError,
     } = useFetchArticleContent(article?.sourceUrl);
     const [savedArticles, setSavedArticles] = useLocalStorage<Article[]>("savedArticles", []);
+    const [isBilingual, setIsBilingual] = useState(false);
     const isSaved = article
         ? savedArticles.some((savedArticle) => savedArticle.id === article.id)
         : false;
@@ -206,7 +207,7 @@ function ArticleDetail() {
 
     return (
         <div className={styles.page}>
-            <div className={styles.layout}>
+            <div className={`${styles.layout} ${isBilingual ? styles.layoutWide : ""}`}>
                 {/* Nội dung bài viết */}
                 <article className={styles.article}>
                     <div className={styles.topBar}>
@@ -357,7 +358,16 @@ function ArticleDetail() {
 
                         {/* content */}
                         {articleContent && (
-                            <>
+                            isBilingual ? (
+                                <BilingualView
+                                    key={articleKey}
+                                    blocks={articleContent.content}
+                                    articleKey={articleKey}
+                                    articleTitle={article.title}
+                                />
+                            ) :
+                                (
+                                    <>
                                 {articleContent.content.map((block, index) => {
                                     switch (block.type) {
                                         // Đoạn văn
@@ -427,6 +437,7 @@ function ArticleDetail() {
                                     }
                                 })}
                             </>
+                                )
                         )}
 
                         {/* Không có dữ liệu */}
