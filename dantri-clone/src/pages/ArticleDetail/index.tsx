@@ -8,10 +8,11 @@ import { buildArticleSpeechText } from "../../services/ttsService";
 import ArticleAudioPlayer from "./components/ArticleAudioPlayer";
 import styles from "./ArticleDetail.module.css";
 import type { Article } from "../../types/article";
-import { FiBookmark, FiZap } from "react-icons/fi";
+import { FiBookmark, FiZap, FiColumns } from "react-icons/fi";
 import { useRef, useState } from "react";
 import { summarizeArticle } from "../../services/aiSummaryService";
 import AISummaryPopover from "./components/AISummaryPopover";
+import BilingualView from "./components/BilingualView";
 
 interface LocationState {
     article?: Article;
@@ -44,6 +45,7 @@ function ArticleDetail() {
         error: contentError,
     } = useFetchArticleContent(article?.sourceUrl);
     const [savedArticles, setSavedArticles] = useLocalStorage<Article[]>("savedArticles", []);
+    const [isBilingual, setIsBilingual] = useState(false);
     const isSaved = article
         ? savedArticles.some((savedArticle) => savedArticle.id === article.id)
         : false;
@@ -206,7 +208,7 @@ function ArticleDetail() {
 
     return (
         <div className={styles.page}>
-            <div className={styles.layout}>
+            <div className={`${styles.layout} ${isBilingual ? styles.layoutWide : ""}`}>
                 {/* Nội dung bài viết */}
                 <article className={styles.article}>
                     <div className={styles.topBar}>
@@ -261,6 +263,15 @@ function ArticleDetail() {
                                 onRetry={handleSummaryRequest}
                             />
                         )}
+                        <button
+                            type="button"
+                            className={`${styles.toolbarButton} ${isBilingual ? styles.toolbarButtonSaved : ""}`}
+                            onClick={() => setIsBilingual((on) => !on)}
+                            aria-pressed={isBilingual}
+                            title="Chế độ song ngữ"
+                        >
+                            <FiColumns aria-hidden="true" />
+                        </button>
                     </div>
 
                     {/* Tiêu đề */}
@@ -357,7 +368,16 @@ function ArticleDetail() {
 
                         {/* content */}
                         {articleContent && (
-                            <>
+                            isBilingual ? (
+                                <BilingualView
+                                    key={articleKey}
+                                    blocks={articleContent.content}
+                                    articleKey={articleKey}
+                                    articleTitle={article.title}
+                                />
+                            ) :
+                                (
+                                    <>
                                 {articleContent.content.map((block, index) => {
                                     switch (block.type) {
                                         // Đoạn văn
@@ -427,6 +447,7 @@ function ArticleDetail() {
                                     }
                                 })}
                             </>
+                                )
                         )}
 
                         {/* Không có dữ liệu */}

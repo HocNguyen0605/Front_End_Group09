@@ -10,7 +10,6 @@ interface ForYouNewsProps {
 function ForYouNews({ articles, variant = "small" }: ForYouNewsProps) {
     return (
         <section>
-            <SectionTitle className={"title-custom"}>Tin cho bạn</SectionTitle>
             <ArticleList articles={articles} variant={variant}/>
         </section>
     );
