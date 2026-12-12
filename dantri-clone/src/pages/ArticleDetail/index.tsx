@@ -8,11 +8,18 @@ import { buildArticleSpeechText } from "../../services/ttsService";
 import ArticleAudioPlayer from "./components/ArticleAudioPlayer";
 import styles from "./ArticleDetail.module.css";
 import type { Article } from "../../types/article";
+<<<<<<< HEAD
 import { FiBookmark, FiZap, FiColumns } from "react-icons/fi";
 import { useRef, useState } from "react";
 import { summarizeArticle } from "../../services/aiSummaryService";
 import AISummaryPopover from "./components/AISummaryPopover";
 import BilingualView from "./components/BilingualView";
+=======
+import { FiBookmark, FiZap } from "react-icons/fi";
+import { useRef, useState } from "react";
+import { summarizeArticle } from "../../services/aiSummaryService";
+import AISummaryPopover from "./components/AISummaryPopover";
+>>>>>>> origin/23130238_VuChauHoaiPhong
 
 interface LocationState {
     article?: Article;
@@ -263,6 +270,7 @@ function ArticleDetail() {
                                 onRetry={handleSummaryRequest}
                             />
                         )}
+<<<<<<< HEAD
                         <button
                             type="button"
                             className={`${styles.toolbarButton} ${isBilingual ? styles.toolbarButtonSaved : ""}`}
@@ -272,6 +280,8 @@ function ArticleDetail() {
                         >
                             <FiColumns aria-hidden="true" />
                         </button>
+=======
+>>>>>>> origin/23130238_VuChauHoaiPhong
                     </div>
 
                     {/* Tiêu đề */}
