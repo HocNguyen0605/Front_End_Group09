@@ -4,12 +4,15 @@ import type { Category } from "../../../config/categories";
 
 interface CategoryHeaderProps {
     category: Category;
+    defaultFirstChild?: boolean;
 }
-function CategoryHeader({category}: CategoryHeaderProps){
+
+function CategoryHeader({category, defaultFirstChild = false}: CategoryHeaderProps){
     const [searchParams] = useSearchParams();
-    const activeSubcategory = searchParams.get("subcategory");
     const eventTopics = category.eventTopics ?? [];
     const children = category.children ?? [];
+    const requestedSubcategory  = searchParams.get("subcategory");
+    const activeSubcategory = requestedSubcategory || ( defaultFirstChild ? children[0]?.slug : null);
 
     return(
         <header className={styles.header}>
@@ -31,7 +34,7 @@ function CategoryHeader({category}: CategoryHeaderProps){
             {children?.length > 0 && (
                 <nav className={styles.subcategoryNav} aria-label="Danh mục con">
                     {children.map((child) => {
-                        const isActive = activeSubcategory === child.slug;
+                        const isActive = activeSubcategory  === child.slug;
 
                         return(
                             <Link

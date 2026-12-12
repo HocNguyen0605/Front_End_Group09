@@ -71,8 +71,7 @@ function DateRangePicker({ onConfirm }: DateRangePickerProps) {
         const firstDay = new Date(year, month, 1);
         const offset = (firstDay.getDay() + 6) % 7;
         const daysInMonth = new Date(year, month + 1, 0).getDate();
-        const totalCells =
-            Math.ceil((offset + daysInMonth) / 7) * 7;
+        const totalCells = Math.ceil((offset + daysInMonth) / 7) * 7;
         return Array.from({ length: totalCells }, (_, index) => {
             return new Date(year, month, index - offset + 1);
         });
