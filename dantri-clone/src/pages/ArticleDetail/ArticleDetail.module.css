@@ -245,21 +245,21 @@
 
 /* Sidebar */
 .sidebar {
-    position: sticky;
-    top: 24px;
+    position: static;
 }
 
 /* Article toolbar */
 .articleToolbar {
-    position: absolute;
-    top: 68px;
-    left: -56px;
+    position: sticky;
+    top: 24px;
+    transform: translateX(-56px);
     z-index: 30;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 4px;
     width: 48px;
+    margin-bottom: -139px;
     padding: 8px 5px;
     border: 1px solid var(--color-border);
     border-radius: 28px;
@@ -396,9 +396,8 @@
         padding-left: 48px;
     }
     .articleToolbar {
-        position: relative;
-        top: auto;
-        left: auto;
+        top: 24px;
+        transform: none;
         flex-direction: row;
         width: max-content;
         margin-bottom: 16px;
@@ -618,6 +617,7 @@
     color: var(--color-on-primary);
     font-size: 0.85rem;
     font-weight: 600;
+    cursor: pointer;
 }
 
 .commentForm button:disabled {
@@ -628,6 +628,60 @@
 .commentForm textarea:disabled {
     color: var(--color-text-secondary);
     cursor: not-allowed;
+}
+
+.loginPrompt {
+    margin: 14px 0;
+    color: var(--color-text-secondary);
+}
+
+.loginPrompt button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-primary);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.loginPrompt button:hover {
+    text-decoration: underline;
+}
+
+.commentList {
+    display: grid;
+    gap: 12px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.commentItem {
+    padding: 14px;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface);
+}
+
+.commentMeta {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+}
+
+.commentMeta strong {
+    color: var(--color-text-primary);
+}
+
+.commentText {
+    margin: 0;
+    color: var(--color-text-primary);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
 .visuallyHidden {

@@ -10,9 +10,20 @@ import styles from "./ArticleDetail.module.css";
 import type { Article } from "../../types/article";
 import { FiBookmark, FiZap, FiColumns } from "react-icons/fi";
 import { useRef, useState } from "react";
+import type { FormEvent } from "react";
 import { summarizeArticle } from "../../services/aiSummaryService";
 import AISummaryPopover from "./components/AISummaryPopover";
 import BilingualView from "./components/BilingualView";
+import { useAuth } from "../../hooks/useAuth";
+
+interface ArticleComment {
+    id: string;
+    articleKey: string;
+    authorName: string;
+    content: string;
+    createdAt: string;
+}
+
 interface LocationState {
     article?: Article;
 }
@@ -44,6 +55,9 @@ function ArticleDetail() {
         error: contentError,
     } = useFetchArticleContent(article?.sourceUrl);
     const [savedArticles, setSavedArticles] = useLocalStorage<Article[]>("savedArticles", []);
+    const [comments, setComments] = useLocalStorage<ArticleComment[]>("articleComments", []);
+    const [commentText, setCommentText] = useState("");
+    const { user, openAuthModal } = useAuth();
     const [isBilingual, setIsBilingual] = useState(false);
     const isSaved = article
         ? savedArticles.some((savedArticle) => savedArticle.id === article.id)
@@ -142,6 +156,10 @@ function ArticleDetail() {
         (item) => item.name === article.feedCategory
     );
     const articleKey = article.id || article.sourceUrl;
+    const storedComments = Array.isArray(comments) ? comments : [];
+    const articleComments = storedComments.filter(
+        (comment) => comment.articleKey === articleKey
+    );
     
     async function handleSummaryRequest() {
     if (!articleContent || contentLoading || summaryRequestKey.current === articleKey) {
@@ -204,6 +222,25 @@ function ArticleDetail() {
 
     const extractedAuthors = articleContent?.authors ?? [];
     const fallbackAuthors = article.authors ?? [];
+
+    function handleCommentSubmit(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        const content = commentText.trim();
+        if (!user || !content) return;
+
+        const newComment: ArticleComment = {
+            id: crypto.randomUUID(),
+            articleKey,
+            authorName: user.name,
+            content,
+            createdAt: new Date().toISOString(),
+        };
+        setComments((currentComments) => [
+            newComment,
+            ...(Array.isArray(currentComments) ? currentComments : []),
+        ]);
+        setCommentText("");
+    }
 
     return (
         <div className={styles.page}>
@@ -491,22 +528,50 @@ function ArticleDetail() {
 
                     <section className={styles.commentsSection} aria-labelledby="comments-title">
                         <h2 id="comments-title" className={styles.sectionTitle}>
-                            Bình luận (0)
+                            Bình luận ({articleComments.length})
                         </h2>
-                        <div className={styles.commentForm}>
-                            <label className={styles.visuallyHidden} htmlFor="article-comment">
-                                Đăng nhập để bình luận
-                            </label>
-                            <textarea
-                                id="article-comment"
-                                placeholder="Đăng nhập để bình luận"
-                                rows={3}
-                                disabled
-                            />
-                            <button type="button" disabled>
-                                Gửi
-                            </button>
-                        </div>
+                        {user ? (
+                            <form className={styles.commentForm} onSubmit={handleCommentSubmit}>
+                                <label className={styles.visuallyHidden} htmlFor="article-comment">
+                                    Viết bình luận
+                                </label>
+                                <textarea
+                                    id="article-comment"
+                                    placeholder="Chia sẻ ý kiến của bạn..."
+                                    rows={3}
+                                    value={commentText}
+                                    onChange={(event) => setCommentText(event.target.value)}
+                                    maxLength={1000}
+                                    required
+                                />
+                                <button type="submit" disabled={!commentText.trim()}>
+                                    Gửi
+                                </button>
+                            </form>
+                        ) : (
+                            <p className={styles.loginPrompt}>
+                                Vui lòng{" "}
+                                <button type="button" onClick={openAuthModal}>
+                                    đăng nhập
+                                </button>{" "}
+                                để bình luận.
+                            </p>
+                        )}
+                        {articleComments.length > 0 && (
+                            <ol className={styles.commentList}>
+                                {articleComments.map((comment) => (
+                                    <li key={comment.id} className={styles.commentItem}>
+                                        <div className={styles.commentMeta}>
+                                            <strong>{comment.authorName}</strong>
+                                            <time dateTime={comment.createdAt}>
+                                                {formatDateTime(comment.createdAt)}
+                                            </time>
+                                        </div>
+                                        <p className={styles.commentText}>{comment.content}</p>
+                                    </li>
+                                ))}
+                            </ol>
+                        )}
                     </section>
                 </article>
 
