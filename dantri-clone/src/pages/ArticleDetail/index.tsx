@@ -17,6 +17,7 @@ import BilingualView from "./components/BilingualView";
 interface LocationState {
     article?: Article;
 }
+
 function ArticleDetail() {
     // Lấy ID bài viết trên URL
     const { id } = useParams();
@@ -253,6 +254,15 @@ function ArticleDetail() {
                         >
                             <FiBookmark aria-hidden="true" />
                         </button>
+                        <button
+                            type="button"
+                            className={`${styles.toolbarButton} ${isBilingual ? styles.toolbarButtonSaved : ""}`}
+                            onClick={() => setIsBilingual((on) => !on)}
+                            aria-pressed={isBilingual}
+                            title="Chế độ song ngữ"
+                        >
+                            <FiColumns aria-hidden="true" />
+                        </button>
                         {isSummaryOpen && (
                             <AISummaryPopover
                                 title={article.title}
@@ -263,22 +273,11 @@ function ArticleDetail() {
                                 onRetry={handleSummaryRequest}
                             />
                         )}
-                        <button
-                            type="button"
-                            className={`${styles.toolbarButton} ${isBilingual ? styles.toolbarButtonSaved : ""}`}
-                            onClick={() => setIsBilingual((on) => !on)}
-                            aria-pressed={isBilingual}
-                            title="Chế độ song ngữ"
-                        >
-                            <FiColumns aria-hidden="true" />
-                        </button>
                     </div>
-
                     {/* Tiêu đề */}
                     <h1 className={styles.title}>
                         {article.title}
                     </h1>
-
                     {/* Tác giả và thanh đọc báo */}
                     <div className={styles.authorAudioRow}>
                         <div className={styles.meta}>
@@ -336,7 +335,6 @@ function ArticleDetail() {
                             disabled={contentLoading}
                         />
                     </div>
-
                     {/* Mô tả ngắn */}
                     {article.description && (
                         <p className={styles.lead}>
