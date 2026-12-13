@@ -8,18 +8,52 @@ import { buildArticleSpeechText } from "../../services/ttsService";
 import ArticleAudioPlayer from "./components/ArticleAudioPlayer";
 import styles from "./ArticleDetail.module.css";
 import type { Article } from "../../types/article";
-import { FiBookmark, FiZap, FiColumns } from "react-icons/fi";
-import { useRef, useState } from "react";
+import { FiBookmark, FiZap, FiColumns, FiChevronDown } from "react-icons/fi";
+import { FaUserSecret } from "react-icons/fa";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { summarizeArticle } from "../../services/aiSummaryService";
 import AISummaryPopover from "./components/AISummaryPopover";
 import BilingualView from "./components/BilingualView";
 import { useAuth } from "../../hooks/useAuth";
-import type { ArticleComment } from "../../types/comment";
+import {
+    ANONYMOUS_COMMENT_NAME,
+    type ArticleComment,
+} from "../../types/comment";
 
 interface LocationState {
     article?: Article;
 }
+
+function getCommentAvatarInitial(name: string): string {
+    return name.trim().charAt(0).toUpperCase() || "U";
+}
+
+function isAnonymousNumberMap(value: unknown): value is Record<string, number> {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+    return Object.values(value).every(
+        (number) => Number.isInteger(number) && number >= 1 && number <= 1000
+    );
+}
+
+function getRandomUnusedAnonymousNumber(
+    numbers: Record<string, number>,
+    accountKey: string
+): number | undefined {
+    const assignedNumbers = new Set(
+        Object.entries(numbers)
+            .filter(([key]) => key !== accountKey)
+            .map(([, number]) => number)
+    );
+    const availableNumbers = Array.from(
+        { length: 1000 },
+        (_, index) => index + 1
+    ).filter((number) => !assignedNumbers.has(number));
+
+    if (availableNumbers.length === 0) return undefined;
+    return availableNumbers[Math.floor(Math.random() * availableNumbers.length)];
+}
+
 function ArticleDetail() {
     // Lấy ID bài viết trên URL
     const { id } = useParams();
@@ -49,8 +83,22 @@ function ArticleDetail() {
     } = useFetchArticleContent(article?.sourceUrl);
     const [savedArticles, setSavedArticles] = useLocalStorage<Article[]>("savedArticles", []);
     const [comments, setComments] = useLocalStorage<ArticleComment[]>("articleComments", []);
+    const [anonymousNumbers, setAnonymousNumbers] = useLocalStorage<Record<string, number>>(
+        "anonymousCommentNumbers",
+        {}
+    );
     const [commentText, setCommentText] = useState("");
+    const [isAnonymousComment, setIsAnonymousComment] = useState(false);
+    const [isCommentModeOpen, setIsCommentModeOpen] = useState(false);
+    const [commentIdentityError, setCommentIdentityError] = useState("");
+    const commentModeRef = useRef<HTMLDivElement>(null);
     const { user, openAuthModal } = useAuth();
+    const validAnonymousNumbers = isAnonymousNumberMap(anonymousNumbers)
+        ? anonymousNumbers
+        : {};
+    const anonymousNumber = user
+        ? validAnonymousNumbers[user.email.toLowerCase()]
+        : undefined;
     const [isBilingual, setIsBilingual] = useState(false);
     const isSaved = article
         ? savedArticles.some((savedArticle) => savedArticle.id === article.id)
@@ -71,6 +119,66 @@ function ArticleDetail() {
     const [summaryArticleKey, setSummaryArticleKey] = useState("");
     const summaryRequestId = useRef(0);
     const summaryRequestKey = useRef<string | null>(null);
+
+    useEffect(() => {
+        if (!isCommentModeOpen) return;
+
+        function handlePointerDown(event: PointerEvent) {
+            if (
+                commentModeRef.current &&
+                !commentModeRef.current.contains(event.target as Node)
+            ) {
+                setIsCommentModeOpen(false);
+            }
+        }
+
+        function handleKeyDown(event: KeyboardEvent) {
+            if (event.key === "Escape") setIsCommentModeOpen(false);
+        }
+
+        document.addEventListener("pointerdown", handlePointerDown);
+        document.addEventListener("keydown", handleKeyDown);
+        return () => {
+            document.removeEventListener("pointerdown", handlePointerDown);
+            document.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [isCommentModeOpen]);
+
+    function getOrCreateAnonymousNumber(): number | undefined {
+        if (!user) return undefined;
+
+        const accountKey = user.email.toLowerCase();
+        const existingNumber = validAnonymousNumbers[accountKey];
+        if (existingNumber !== undefined) return existingNumber;
+
+        const newNumber = getRandomUnusedAnonymousNumber(
+            validAnonymousNumbers,
+            accountKey
+        );
+        if (newNumber === undefined) return undefined;
+
+        setAnonymousNumbers((currentNumbers) => {
+            const numbers = isAnonymousNumberMap(currentNumbers)
+                ? currentNumbers
+                : {};
+            return numbers[accountKey] !== undefined
+                ? numbers
+                : { ...numbers, [accountKey]: newNumber };
+        });
+        return newNumber;
+    }
+
+    function handleAnonymousModeSelect() {
+        if (getOrCreateAnonymousNumber() === undefined) {
+            setCommentIdentityError(
+                "Đã hết số ẩn danh khả dụng từ 1 đến 1000 trên thiết bị này."
+            );
+            return;
+        }
+        setCommentIdentityError("");
+        setIsAnonymousComment(true);
+        setIsCommentModeOpen(false);
+    }
 
     function handleSaveArticle() {
         if (!article) return;
@@ -220,12 +328,24 @@ function ArticleDetail() {
         event.preventDefault();
         const content = commentText.trim();
         if (!user || !content) return;
+        const anonymousNumber = isAnonymousComment
+            ? getOrCreateAnonymousNumber()
+            : undefined;
+        if (isAnonymousComment && anonymousNumber === undefined) {
+            setCommentIdentityError(
+                "Đã hết số ẩn danh khả dụng từ 1 đến 1000 trên thiết bị này."
+            );
+            return;
+        }
 
         const newComment: ArticleComment = {
             id: crypto.randomUUID(),
             articleKey,
-            authorName: user.name,
+            authorName: isAnonymousComment
+                ? `${ANONYMOUS_COMMENT_NAME} ${anonymousNumber}`
+                : user.name,
             authorEmail: user.email,
+            isAnonymous: isAnonymousComment,
             content,
             createdAt: new Date().toISOString(),
         };
@@ -234,6 +354,7 @@ function ArticleDetail() {
             ...(Array.isArray(currentComments) ? currentComments : []),
         ]);
         setCommentText("");
+        setCommentIdentityError("");
     }
 
     return (
@@ -526,13 +647,68 @@ function ArticleDetail() {
                         </h2>
                         {user ? (
                             <form className={styles.commentForm} onSubmit={handleCommentSubmit}>
+                                <div className={styles.commentMode} ref={commentModeRef}>
+                                    <button
+                                        type="button"
+                                        className={styles.commentModeButton}
+                                        onClick={() => setIsCommentModeOpen((open) => !open)}
+                                        aria-label={`Danh tính bình luận: ${isAnonymousComment ? `${ANONYMOUS_COMMENT_NAME} ${anonymousNumber}` : user.name}`}
+                                        aria-expanded={isCommentModeOpen}
+                                        aria-haspopup="menu"
+                                        title="Chọn danh tính bình luận"
+                                    >
+                                        {isAnonymousComment ? (
+                                            <span className={`${styles.commentAvatar} ${styles.commentAvatarAnonymous}`}>
+                                                <FaUserSecret aria-hidden="true" />
+                                            </span>
+                                        ) : (
+                                            <span className={styles.commentAvatar}>
+                                                {getCommentAvatarInitial(user.name)}
+                                            </span>
+                                        )}
+                                        <FiChevronDown className={styles.commentModeChevron} aria-hidden="true" />
+                                    </button>
+                                    {isCommentModeOpen && (
+                                        <div className={styles.commentModeMenu} role="menu">
+                                            <button
+                                                type="button"
+                                                className={styles.commentModeOption}
+                                                role="menuitem"
+                                                onClick={() => {
+                                                    setIsAnonymousComment(false);
+                                                    setIsCommentModeOpen(false);
+                                                    setCommentIdentityError("");
+                                                }}
+                                            >
+                                                <span className={styles.commentAvatar}>
+                                                    {getCommentAvatarInitial(user.name)}
+                                                </span>
+                                                <span>{user.name}</span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className={styles.commentModeOption}
+                                                role="menuitem"
+                                                onClick={handleAnonymousModeSelect}
+                                            >
+                                                <span className={`${styles.commentAvatar} ${styles.commentAvatarAnonymous}`}>
+                                                    <FaUserSecret aria-hidden="true" />
+                                                </span>
+                                                <span>
+                                                    {ANONYMOUS_COMMENT_NAME}
+                                                    {anonymousNumber !== undefined && ` ${anonymousNumber}`}
+                                                </span>
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
                                 <label className={styles.visuallyHidden} htmlFor="article-comment">
                                     Viết bình luận
                                 </label>
                                 <textarea
                                     id="article-comment"
                                     placeholder="Chia sẻ ý kiến của bạn..."
-                                    rows={3}
+                                    rows={1}
                                     value={commentText}
                                     onChange={(event) => setCommentText(event.target.value)}
                                     maxLength={1000}
@@ -551,15 +727,31 @@ function ArticleDetail() {
                                 để bình luận.
                             </p>
                         )}
+                        {commentIdentityError && (
+                            <p className={styles.commentIdentityError} role="alert">
+                                {commentIdentityError}
+                            </p>
+                        )}
                         {articleComments.length > 0 && (
                             <ol className={styles.commentList}>
                                 {articleComments.map((comment) => (
                                     <li key={comment.id} className={styles.commentItem}>
-                                        <div className={styles.commentMeta}>
-                                            <strong>{comment.authorName}</strong>
-                                            <time dateTime={comment.createdAt}>
-                                                {formatDateTime(comment.createdAt)}
-                                            </time>
+                                        <div className={styles.commentItemHeader}>
+                                            {comment.isAnonymous ? (
+                                                <span className={`${styles.commentAvatar} ${styles.commentAvatarAnonymous}`}>
+                                                    <FaUserSecret aria-hidden="true" />
+                                                </span>
+                                            ) : (
+                                                <span className={styles.commentAvatar}>
+                                                    {getCommentAvatarInitial(comment.authorName)}
+                                                </span>
+                                            )}
+                                            <div className={styles.commentMeta}>
+                                                <strong>{comment.authorName}</strong>
+                                                <time dateTime={comment.createdAt}>
+                                                    {formatDateTime(comment.createdAt)}
+                                                </time>
+                                            </div>
                                         </div>
                                         <p className={styles.commentText}>{comment.content}</p>
                                     </li>
