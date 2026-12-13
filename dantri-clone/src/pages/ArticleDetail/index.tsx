@@ -8,14 +8,57 @@ import { buildArticleSpeechText } from "../../services/ttsService";
 import ArticleAudioPlayer from "./components/ArticleAudioPlayer";
 import styles from "./ArticleDetail.module.css";
 import type { Article } from "../../types/article";
-import { FiBookmark, FiZap, FiColumns } from "react-icons/fi";
-import { useRef, useState } from "react";
+import {
+    FiBookmark,
+    FiZap,
+    FiColumns,
+    FiChevronDown,
+    FiEdit2,
+    FiTrash2,
+} from "react-icons/fi";
+import { FaUserSecret } from "react-icons/fa";
+import { useEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
 import { summarizeArticle } from "../../services/aiSummaryService";
 import AISummaryPopover from "./components/AISummaryPopover";
 import BilingualView from "./components/BilingualView";
+import { useAuth } from "../../hooks/useAuth";
+import {
+    ANONYMOUS_COMMENT_NAME,
+    type ArticleComment,
+} from "../../types/comment";
 
 interface LocationState {
     article?: Article;
+}
+
+function getCommentAvatarInitial(name: string): string {
+    return name.trim().charAt(0).toUpperCase() || "U";
+}
+
+function isAnonymousNumberMap(value: unknown): value is Record<string, number> {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+    return Object.values(value).every(
+        (number) => Number.isInteger(number) && number >= 1 && number <= 1000
+    );
+}
+
+function getRandomUnusedAnonymousNumber(
+    numbers: Record<string, number>,
+    accountKey: string
+): number | undefined {
+    const assignedNumbers = new Set(
+        Object.entries(numbers)
+            .filter(([key]) => key !== accountKey)
+            .map(([, number]) => number)
+    );
+    const availableNumbers = Array.from(
+        { length: 1000 },
+        (_, index) => index + 1
+    ).filter((number) => !assignedNumbers.has(number));
+
+    if (availableNumbers.length === 0) return undefined;
+    return availableNumbers[Math.floor(Math.random() * availableNumbers.length)];
 }
 
 function ArticleDetail() {
@@ -46,6 +89,25 @@ function ArticleDetail() {
         error: contentError,
     } = useFetchArticleContent(article?.sourceUrl);
     const [savedArticles, setSavedArticles] = useLocalStorage<Article[]>("savedArticles", []);
+    const [comments, setComments] = useLocalStorage<ArticleComment[]>("articleComments", []);
+    const [anonymousNumbers, setAnonymousNumbers] = useLocalStorage<Record<string, number>>(
+        "anonymousCommentNumbers",
+        {}
+    );
+    const [commentText, setCommentText] = useState("");
+    const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
+    const [editingCommentText, setEditingCommentText] = useState("");
+    const [isAnonymousComment, setIsAnonymousComment] = useState(false);
+    const [isCommentModeOpen, setIsCommentModeOpen] = useState(false);
+    const [commentIdentityError, setCommentIdentityError] = useState("");
+    const commentModeRef = useRef<HTMLDivElement>(null);
+    const { user, openAuthModal } = useAuth();
+    const validAnonymousNumbers = isAnonymousNumberMap(anonymousNumbers)
+        ? anonymousNumbers
+        : {};
+    const anonymousNumber = user
+        ? validAnonymousNumbers[user.email.toLowerCase()]
+        : undefined;
     const [isBilingual, setIsBilingual] = useState(false);
     const isSaved = article
         ? savedArticles.some((savedArticle) => savedArticle.id === article.id)
@@ -66,6 +128,66 @@ function ArticleDetail() {
     const [summaryArticleKey, setSummaryArticleKey] = useState("");
     const summaryRequestId = useRef(0);
     const summaryRequestKey = useRef<string | null>(null);
+
+    useEffect(() => {
+        if (!isCommentModeOpen) return;
+
+        function handlePointerDown(event: PointerEvent) {
+            if (
+                commentModeRef.current &&
+                !commentModeRef.current.contains(event.target as Node)
+            ) {
+                setIsCommentModeOpen(false);
+            }
+        }
+
+        function handleKeyDown(event: KeyboardEvent) {
+            if (event.key === "Escape") setIsCommentModeOpen(false);
+        }
+
+        document.addEventListener("pointerdown", handlePointerDown);
+        document.addEventListener("keydown", handleKeyDown);
+        return () => {
+            document.removeEventListener("pointerdown", handlePointerDown);
+            document.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [isCommentModeOpen]);
+
+    function getOrCreateAnonymousNumber(): number | undefined {
+        if (!user) return undefined;
+
+        const accountKey = user.email.toLowerCase();
+        const existingNumber = validAnonymousNumbers[accountKey];
+        if (existingNumber !== undefined) return existingNumber;
+
+        const newNumber = getRandomUnusedAnonymousNumber(
+            validAnonymousNumbers,
+            accountKey
+        );
+        if (newNumber === undefined) return undefined;
+
+        setAnonymousNumbers((currentNumbers) => {
+            const numbers = isAnonymousNumberMap(currentNumbers)
+                ? currentNumbers
+                : {};
+            return numbers[accountKey] !== undefined
+                ? numbers
+                : { ...numbers, [accountKey]: newNumber };
+        });
+        return newNumber;
+    }
+
+    function handleAnonymousModeSelect() {
+        if (getOrCreateAnonymousNumber() === undefined) {
+            setCommentIdentityError(
+                "Đã hết số ẩn danh khả dụng từ 1 đến 1000 trên thiết bị này."
+            );
+            return;
+        }
+        setCommentIdentityError("");
+        setIsAnonymousComment(true);
+        setIsCommentModeOpen(false);
+    }
 
     function handleSaveArticle() {
         if (!article) return;
@@ -144,6 +266,10 @@ function ArticleDetail() {
         (item) => item.name === article.feedCategory
     );
     const articleKey = article.id || article.sourceUrl;
+    const storedComments = Array.isArray(comments) ? comments : [];
+    const articleComments = storedComments.filter(
+        (comment) => comment.articleKey === articleKey
+    );
     
     async function handleSummaryRequest() {
     if (!articleContent || contentLoading || summaryRequestKey.current === articleKey) {
@@ -206,6 +332,88 @@ function ArticleDetail() {
 
     const extractedAuthors = articleContent?.authors ?? [];
     const fallbackAuthors = article.authors ?? [];
+
+    function handleCommentSubmit(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        const content = commentText.trim();
+        if (!user || !content) return;
+        const anonymousNumber = isAnonymousComment
+            ? getOrCreateAnonymousNumber()
+            : undefined;
+        if (isAnonymousComment && anonymousNumber === undefined) {
+            setCommentIdentityError(
+                "Đã hết số ẩn danh khả dụng từ 1 đến 1000 trên thiết bị này."
+            );
+            return;
+        }
+
+        const newComment: ArticleComment = {
+            id: crypto.randomUUID(),
+            articleKey,
+            authorName: isAnonymousComment
+                ? `${ANONYMOUS_COMMENT_NAME} ${anonymousNumber}`
+                : user.name,
+            authorEmail: user.email,
+            isAnonymous: isAnonymousComment,
+            content,
+            createdAt: new Date().toISOString(),
+        };
+        setComments((currentComments) => [
+            newComment,
+            ...(Array.isArray(currentComments) ? currentComments : []),
+        ]);
+        setCommentText("");
+        setCommentIdentityError("");
+    }
+
+    function canManageComment(comment: ArticleComment): boolean {
+        return Boolean(
+            user &&
+            (comment.authorEmail
+                ? comment.authorEmail.toLowerCase() === user.email.toLowerCase()
+                : !comment.isAnonymous && comment.authorName === user.name)
+        );
+    }
+
+    function handleCommentUpdate(
+        event: FormEvent<HTMLFormElement>,
+        commentId: string
+    ) {
+        event.preventDefault();
+        const content = editingCommentText.trim();
+        const comment = articleComments.find((item) => item.id === commentId);
+        if (!user || !content || !comment || !canManageComment(comment)) return;
+
+        setComments((currentComments) =>
+            Array.isArray(currentComments)
+                ? currentComments.map((item) =>
+                    item.id === commentId && item.articleKey === articleKey
+                        ? { ...item, content }
+                        : item
+                )
+                : []
+        );
+        setEditingCommentId(null);
+        setEditingCommentText("");
+    }
+
+    function handleCommentDelete(comment: ArticleComment) {
+        if (!canManageComment(comment)) return;
+        if (!window.confirm("Bạn có chắc muốn xóa bình luận này?")) return;
+
+        setComments((currentComments) =>
+            Array.isArray(currentComments)
+                ? currentComments.filter(
+                    (item) =>
+                        item.id !== comment.id || item.articleKey !== articleKey
+                )
+                : []
+        );
+        if (editingCommentId === comment.id) {
+            setEditingCommentId(null);
+            setEditingCommentText("");
+        }
+    }
 
     return (
         <div className={styles.page}>
@@ -490,22 +698,195 @@ function ArticleDetail() {
 
                     <section className={styles.commentsSection} aria-labelledby="comments-title">
                         <h2 id="comments-title" className={styles.sectionTitle}>
-                            Bình luận (0)
+                            Bình luận ({articleComments.length})
                         </h2>
-                        <div className={styles.commentForm}>
-                            <label className={styles.visuallyHidden} htmlFor="article-comment">
-                                Đăng nhập để bình luận
-                            </label>
-                            <textarea
-                                id="article-comment"
-                                placeholder="Đăng nhập để bình luận"
-                                rows={3}
-                                disabled
-                            />
-                            <button type="button" disabled>
-                                Gửi
-                            </button>
-                        </div>
+                        {user ? (
+                            <form className={styles.commentForm} onSubmit={handleCommentSubmit}>
+                                <div className={styles.commentMode} ref={commentModeRef}>
+                                    <button
+                                        type="button"
+                                        className={styles.commentModeButton}
+                                        onClick={() => setIsCommentModeOpen((open) => !open)}
+                                        aria-label={`Danh tính bình luận: ${isAnonymousComment ? `${ANONYMOUS_COMMENT_NAME} ${anonymousNumber}` : user.name}`}
+                                        aria-expanded={isCommentModeOpen}
+                                        aria-haspopup="menu"
+                                        title="Chọn danh tính bình luận"
+                                    >
+                                        {isAnonymousComment ? (
+                                            <span className={`${styles.commentAvatar} ${styles.commentAvatarAnonymous}`}>
+                                                <FaUserSecret aria-hidden="true" />
+                                            </span>
+                                        ) : (
+                                            <span className={styles.commentAvatar}>
+                                                {getCommentAvatarInitial(user.name)}
+                                            </span>
+                                        )}
+                                        <FiChevronDown className={styles.commentModeChevron} aria-hidden="true" />
+                                    </button>
+                                    {isCommentModeOpen && (
+                                        <div className={styles.commentModeMenu} role="menu">
+                                            <button
+                                                type="button"
+                                                className={styles.commentModeOption}
+                                                role="menuitem"
+                                                onClick={() => {
+                                                    setIsAnonymousComment(false);
+                                                    setIsCommentModeOpen(false);
+                                                    setCommentIdentityError("");
+                                                }}
+                                            >
+                                                <span className={styles.commentAvatar}>
+                                                    {getCommentAvatarInitial(user.name)}
+                                                </span>
+                                                <span>{user.name}</span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className={styles.commentModeOption}
+                                                role="menuitem"
+                                                onClick={handleAnonymousModeSelect}
+                                            >
+                                                <span className={`${styles.commentAvatar} ${styles.commentAvatarAnonymous}`}>
+                                                    <FaUserSecret aria-hidden="true" />
+                                                </span>
+                                                <span>
+                                                    {ANONYMOUS_COMMENT_NAME}
+                                                    {anonymousNumber !== undefined && ` ${anonymousNumber}`}
+                                                </span>
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                                <label className={styles.visuallyHidden} htmlFor="article-comment">
+                                    Viết bình luận
+                                </label>
+                                <textarea
+                                    id="article-comment"
+                                    placeholder="Chia sẻ ý kiến của bạn..."
+                                    rows={1}
+                                    value={commentText}
+                                    onChange={(event) => setCommentText(event.target.value)}
+                                    maxLength={1000}
+                                    required
+                                />
+                                <button type="submit" disabled={!commentText.trim()}>
+                                    Gửi
+                                </button>
+                            </form>
+                        ) : (
+                            <p className={styles.loginPrompt}>
+                                Vui lòng{" "}
+                                <button type="button" onClick={openAuthModal}>
+                                    đăng nhập
+                                </button>{" "}
+                                để bình luận.
+                            </p>
+                        )}
+                        {commentIdentityError && (
+                            <p className={styles.commentIdentityError} role="alert">
+                                {commentIdentityError}
+                            </p>
+                        )}
+                        {articleComments.length > 0 && (
+                            <ol className={styles.commentList}>
+                                {articleComments.map((comment) => (
+                                    <li key={comment.id} className={styles.commentItem}>
+                                        <div className={styles.commentItemHeader}>
+                                            {comment.isAnonymous ? (
+                                                <span className={`${styles.commentAvatar} ${styles.commentAvatarAnonymous}`}>
+                                                    <FaUserSecret aria-hidden="true" />
+                                                </span>
+                                            ) : (
+                                                <span className={styles.commentAvatar}>
+                                                    {getCommentAvatarInitial(comment.authorName)}
+                                                </span>
+                                            )}
+                                            <div className={styles.commentMeta}>
+                                                <div className={styles.commentMetaDetails}>
+                                                    <strong>{comment.authorName}</strong>
+                                                    <time dateTime={comment.createdAt}>
+                                                        {formatDateTime(comment.createdAt)}
+                                                    </time>
+                                                </div>
+                                                {canManageComment(comment) && (
+                                                    <div className={styles.commentActions}>
+                                                        <button
+                                                            type="button"
+                                                            className={styles.commentActionButton}
+                                                            onClick={() => {
+                                                                setEditingCommentId(comment.id);
+                                                                setEditingCommentText(comment.content);
+                                                            }}
+                                                            aria-label="Sửa bình luận"
+                                                            title="Sửa bình luận"
+                                                        >
+                                                            <FiEdit2 aria-hidden="true" />
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            className={`${styles.commentActionButton} ${styles.commentDeleteButton}`}
+                                                            onClick={() => handleCommentDelete(comment)}
+                                                            aria-label="Xóa bình luận"
+                                                            title="Xóa bình luận"
+                                                        >
+                                                            <FiTrash2 aria-hidden="true" />
+                                                        </button>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+                                        {editingCommentId === comment.id &&
+                                        canManageComment(comment) ? (
+                                            <form
+                                                className={styles.commentEditForm}
+                                                onSubmit={(event) =>
+                                                    handleCommentUpdate(event, comment.id)
+                                                }
+                                            >
+                                                <label
+                                                    className={styles.visuallyHidden}
+                                                    htmlFor={`edit-comment-${comment.id}`}
+                                                >
+                                                    Sửa nội dung bình luận
+                                                </label>
+                                                <textarea
+                                                    id={`edit-comment-${comment.id}`}
+                                                    value={editingCommentText}
+                                                    onChange={(event) =>
+                                                        setEditingCommentText(event.target.value)
+                                                    }
+                                                    maxLength={1000}
+                                                    required
+                                                />
+                                                <div className={styles.commentEditActions}>
+                                                    <button
+                                                        type="button"
+                                                        className={styles.commentCancelButton}
+                                                        onClick={() => {
+                                                            setEditingCommentId(null);
+                                                            setEditingCommentText("");
+                                                        }}
+                                                    >
+                                                        Hủy
+                                                    </button>
+                                                    <button
+                                                        type="submit"
+                                                        className={styles.commentSaveButton}
+                                                        disabled={!editingCommentText.trim()}
+                                                    >
+                                                        Lưu
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        ) : (
+                                            <p className={styles.commentText}>
+                                                {comment.content}
+                                            </p>
+                                        )}
+                                    </li>
+                                ))}
+                            </ol>
+                        )}
                     </section>
                 </article>
 

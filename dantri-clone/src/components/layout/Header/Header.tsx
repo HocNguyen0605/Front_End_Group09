@@ -155,6 +155,14 @@ function Header() {
                                 >
                                     Tác giả đang theo dõi
                                 </button>
+                                <button
+                                    type="button"
+                                    role="menuitem"
+                                    className={styles.userDropdownItem}
+                                    onClick={() => handleNavigateAccount("/tai-khoan/lich-su-binh-luan")}
+                                >
+                                    Lịch sử bình luận
+                                </button>
                                 <div className={styles.userDropdownDivider} />
                                 <button
                                     type="button"
