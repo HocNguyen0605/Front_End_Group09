@@ -15,14 +15,7 @@ import { summarizeArticle } from "../../services/aiSummaryService";
 import AISummaryPopover from "./components/AISummaryPopover";
 import BilingualView from "./components/BilingualView";
 import { useAuth } from "../../hooks/useAuth";
-
-interface ArticleComment {
-    id: string;
-    articleKey: string;
-    authorName: string;
-    content: string;
-    createdAt: string;
-}
+import type { ArticleComment } from "../../types/comment";
 
 interface LocationState {
     article?: Article;
@@ -232,6 +225,7 @@ function ArticleDetail() {
             id: crypto.randomUUID(),
             articleKey,
             authorName: user.name,
+            authorEmail: user.email,
             content,
             createdAt: new Date().toISOString(),
         };
