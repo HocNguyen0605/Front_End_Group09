@@ -273,6 +273,15 @@ function ArticleDetail() {
                                 onRetry={handleSummaryRequest}
                             />
                         )}
+                        <button
+                            type="button"
+                            className={`${styles.toolbarButton} ${isBilingual ? styles.toolbarButtonSaved : ""}`}
+                            onClick={() => setIsBilingual((on) => !on)}
+                            aria-pressed={isBilingual}
+                            title="Chế độ song ngữ"
+                        >
+                            <FiColumns aria-hidden="true" />
+                        </button>
                     </div>
                     {/* Tiêu đề */}
                     <h1 className={styles.title}>
