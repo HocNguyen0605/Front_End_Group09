@@ -8,7 +8,14 @@ import { buildArticleSpeechText } from "../../services/ttsService";
 import ArticleAudioPlayer from "./components/ArticleAudioPlayer";
 import styles from "./ArticleDetail.module.css";
 import type { Article } from "../../types/article";
-import { FiBookmark, FiZap, FiColumns, FiChevronDown } from "react-icons/fi";
+import {
+    FiBookmark,
+    FiZap,
+    FiColumns,
+    FiChevronDown,
+    FiEdit2,
+    FiTrash2,
+} from "react-icons/fi";
 import { FaUserSecret } from "react-icons/fa";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -88,6 +95,8 @@ function ArticleDetail() {
         {}
     );
     const [commentText, setCommentText] = useState("");
+    const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
+    const [editingCommentText, setEditingCommentText] = useState("");
     const [isAnonymousComment, setIsAnonymousComment] = useState(false);
     const [isCommentModeOpen, setIsCommentModeOpen] = useState(false);
     const [commentIdentityError, setCommentIdentityError] = useState("");
@@ -355,6 +364,55 @@ function ArticleDetail() {
         ]);
         setCommentText("");
         setCommentIdentityError("");
+    }
+
+    function canManageComment(comment: ArticleComment): boolean {
+        return Boolean(
+            user &&
+            (comment.authorEmail
+                ? comment.authorEmail.toLowerCase() === user.email.toLowerCase()
+                : !comment.isAnonymous && comment.authorName === user.name)
+        );
+    }
+
+    function handleCommentUpdate(
+        event: FormEvent<HTMLFormElement>,
+        commentId: string
+    ) {
+        event.preventDefault();
+        const content = editingCommentText.trim();
+        const comment = articleComments.find((item) => item.id === commentId);
+        if (!user || !content || !comment || !canManageComment(comment)) return;
+
+        setComments((currentComments) =>
+            Array.isArray(currentComments)
+                ? currentComments.map((item) =>
+                    item.id === commentId && item.articleKey === articleKey
+                        ? { ...item, content }
+                        : item
+                )
+                : []
+        );
+        setEditingCommentId(null);
+        setEditingCommentText("");
+    }
+
+    function handleCommentDelete(comment: ArticleComment) {
+        if (!canManageComment(comment)) return;
+        if (!window.confirm("Bạn có chắc muốn xóa bình luận này?")) return;
+
+        setComments((currentComments) =>
+            Array.isArray(currentComments)
+                ? currentComments.filter(
+                    (item) =>
+                        item.id !== comment.id || item.articleKey !== articleKey
+                )
+                : []
+        );
+        if (editingCommentId === comment.id) {
+            setEditingCommentId(null);
+            setEditingCommentText("");
+        }
     }
 
     return (
@@ -747,13 +805,87 @@ function ArticleDetail() {
                                                 </span>
                                             )}
                                             <div className={styles.commentMeta}>
-                                                <strong>{comment.authorName}</strong>
-                                                <time dateTime={comment.createdAt}>
-                                                    {formatDateTime(comment.createdAt)}
-                                                </time>
+                                                <div className={styles.commentMetaDetails}>
+                                                    <strong>{comment.authorName}</strong>
+                                                    <time dateTime={comment.createdAt}>
+                                                        {formatDateTime(comment.createdAt)}
+                                                    </time>
+                                                </div>
+                                                {canManageComment(comment) && (
+                                                    <div className={styles.commentActions}>
+                                                        <button
+                                                            type="button"
+                                                            className={styles.commentActionButton}
+                                                            onClick={() => {
+                                                                setEditingCommentId(comment.id);
+                                                                setEditingCommentText(comment.content);
+                                                            }}
+                                                            aria-label="Sửa bình luận"
+                                                            title="Sửa bình luận"
+                                                        >
+                                                            <FiEdit2 aria-hidden="true" />
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            className={`${styles.commentActionButton} ${styles.commentDeleteButton}`}
+                                                            onClick={() => handleCommentDelete(comment)}
+                                                            aria-label="Xóa bình luận"
+                                                            title="Xóa bình luận"
+                                                        >
+                                                            <FiTrash2 aria-hidden="true" />
+                                                        </button>
+                                                    </div>
+                                                )}
                                             </div>
                                         </div>
-                                        <p className={styles.commentText}>{comment.content}</p>
+                                        {editingCommentId === comment.id &&
+                                        canManageComment(comment) ? (
+                                            <form
+                                                className={styles.commentEditForm}
+                                                onSubmit={(event) =>
+                                                    handleCommentUpdate(event, comment.id)
+                                                }
+                                            >
+                                                <label
+                                                    className={styles.visuallyHidden}
+                                                    htmlFor={`edit-comment-${comment.id}`}
+                                                >
+                                                    Sửa nội dung bình luận
+                                                </label>
+                                                <textarea
+                                                    id={`edit-comment-${comment.id}`}
+                                                    value={editingCommentText}
+                                                    onChange={(event) =>
+                                                        setEditingCommentText(event.target.value)
+                                                    }
+                                                    maxLength={1000}
+                                                    required
+                                                />
+                                                <div className={styles.commentEditActions}>
+                                                    <button
+                                                        type="button"
+                                                        className={styles.commentCancelButton}
+                                                        onClick={() => {
+                                                            setEditingCommentId(null);
+                                                            setEditingCommentText("");
+                                                        }}
+                                                    >
+                                                        Hủy
+                                                    </button>
+                                                    <button
+                                                        type="submit"
+                                                        className={styles.commentSaveButton}
+                                                        disabled={!editingCommentText.trim()}
+                                                    >
+                                                        Lưu
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        ) : (
+                                            <p className={styles.commentText}>
+                                                {comment.content}
+                                            </p>
+                                        )}
                                     </li>
                                 ))}
                             </ol>

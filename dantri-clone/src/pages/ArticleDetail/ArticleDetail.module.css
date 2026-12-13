@@ -796,14 +796,60 @@
 .commentMeta {
     display: flex;
     flex: 1;
+    align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 12px;
+    min-width: 0;
     color: var(--color-text-muted);
     font-size: 0.85rem;
 }
 
+.commentMetaDetails {
+    display: flex;
+    flex: 1 1 120px;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
 .commentMeta strong {
     color: var(--color-text-primary);
+}
+
+.commentActions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 4px;
+}
+
+.commentActionButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 6px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--color-text-secondary);
+    font: inherit;
+    cursor: pointer;
+}
+
+.commentActionButton:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-primary);
+}
+
+.commentActionButton svg {
+    width: 16px;
+    height: 16px;
+}
+
+.commentDeleteButton:hover {
+    color: var(--color-danger);
 }
 
 .commentText {
@@ -812,6 +858,56 @@
     line-height: 1.6;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+}
+
+.commentEditForm {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.commentEditForm textarea {
+    width: 100%;
+    min-height: 88px;
+    padding: 10px 12px;
+    resize: vertical;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-background);
+    color: var(--color-text-primary);
+    font: inherit;
+    line-height: 1.6;
+}
+
+.commentEditActions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.commentCancelButton,
+.commentSaveButton {
+    padding: 7px 14px;
+    border: 0;
+    border-radius: 18px;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.commentCancelButton {
+    background: var(--color-surface-hover);
+    color: var(--color-text-primary);
+}
+
+.commentSaveButton {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.commentSaveButton:disabled {
+    background: var(--color-disabled);
+    cursor: not-allowed;
 }
 
 .visuallyHidden {
