@@ -20,6 +20,7 @@ import { FaUserSecret } from "react-icons/fa";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { summarizeArticle } from "../../services/aiSummaryService";
+import {getCachedSummary, saveCachedSummary} from "../../services/aiSummaryCache";
 import AISummaryPopover from "./components/AISummaryPopover";
 import BilingualView from "./components/BilingualView";
 import { useAuth } from "../../hooks/useAuth";
@@ -279,25 +280,36 @@ function ArticleDetail() {
         return;
     }
 
+    const cachedSummary = getCachedSummary(articleKey, articleContent);
+
+    if (cachedSummary) {
+        setSummaryArticleKey(articleKey);
+        setSummary(cachedSummary);
+        setSummaryError(null);
+        setSummaryLoading(false);
+        console.log("[AI Summary] Sử dụng kết quả từ LocalStorage Cache.");
+        return;
+    }
+
     const requestId = ++summaryRequestId.current;
+
     summaryRequestKey.current = articleKey;
     setSummaryArticleKey(articleKey);
     setSummary("");
     setSummaryError(null);
     setSummaryLoading(true);
+
     try {
         const result = await summarizeArticle(articleContent);
 
         if (requestId === summaryRequestId.current) {
             setSummary(result);
+            //Lưu kqua khi AI trả về thành công
+            saveCachedSummary(articleKey, articleContent, result);
         }
     } catch (error) {
         if (requestId === summaryRequestId.current) {
-            setSummaryError(
-                error instanceof Error
-                    ? error.message
-                    : "Không thể tóm tắt bài báo."
-            );
+            setSummaryError(error instanceof Error? error.message: "Không thể tóm tắt bài báo.");
         }
     } finally {
         if (requestId === summaryRequestId.current) {
