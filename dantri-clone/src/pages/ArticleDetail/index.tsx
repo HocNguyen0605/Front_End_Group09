@@ -13,6 +13,9 @@ import { useRef, useState } from "react";
 import { summarizeArticle } from "../../services/aiSummaryService";
 import AISummaryPopover from "./components/AISummaryPopover";
 import BilingualView from "./components/BilingualView";
+import { useReadingTracker } from "../../hooks/useReadingTracker";
+import RecommendedArticles from "./components/RecommendedArticles";
+
 interface LocationState {
     article?: Article;
 }
@@ -48,6 +51,9 @@ function ArticleDetail() {
     const isSaved = article
         ? savedArticles.some((savedArticle) => savedArticle.id === article.id)
         : false;
+
+    //Gọi hook thu thập dữ liệu
+    useReadingTracker(article);
 
     // Tránh hiển thị trùng ảnh giữa RSS và nội dung chi tiết
     const hasInlineImages = articleContent?.content?.some(
@@ -229,50 +235,51 @@ function ArticleDetail() {
                             </time>
                         )}
                     </div>
-                    <div className={styles.articleToolbar} role="toolbar" aria-label="Thao tác bài viết">
-                        <button
-                            type="button"
-                            className={`${styles.toolbarButton} ${isSummaryOpen ? styles.toolbarButtonActive : ""}`}
-                            onClick={handleSummaryToggle}
-                            disabled={contentLoading || !articleContent}
-                            aria-label="Tóm tắt nội dung bằng AI"
-                            aria-expanded={isSummaryOpen}
-                            title="Tóm tắt bằng AI"
-                        >
-                            <FiZap aria-hidden="true" />
-                        </button>
-                        <span className={styles.toolbarDivider}></span>
-                        <button
-                            type="button"
-                            className={`${styles.toolbarButton} ${isSaved ? styles.toolbarButtonSaved : ""}`}
-                            onClick={handleSaveArticle}
-                            aria-label={isSaved ? "Bỏ lưu bài viết" : "Lưu bài viết"}
-                            aria-pressed={isSaved}
-                            title={isSaved ? "Bỏ lưu bài viết" : "Lưu bài viết"}
-                        >
-                            <FiBookmark aria-hidden="true" />
-                        </button>
-                        <button
-                            type="button"
-                            className={`${styles.toolbarButton} ${isBilingual ? styles.toolbarButtonSaved : ""}`}
-                            onClick={() => setIsBilingual((on) => !on)}
-                            aria-pressed={isBilingual}
-                            title="Chế độ song ngữ"
-                        >
-                            <FiColumns aria-hidden="true" />
-                        </button>
-                        {isSummaryOpen && (
-                            <AISummaryPopover
-                                title={article.title}
-                                summary={summaryArticleKey === articleKey ? summary : ""}
-                                loading={summaryArticleKey === articleKey && summaryLoading}
-                                error={summaryArticleKey === articleKey ? summaryError : null}
-                                onClose={() => setIsSummaryOpen(false)}
-                                onRetry={handleSummaryRequest}
-                            />
-                        )}
+                    <div className={styles.toolbarRail}>
+                        <div className={styles.articleToolbar} role="toolbar" aria-label="Thao tác bài viết">
+                            <button
+                                type="button"
+                                className={`${styles.toolbarButton} ${isSummaryOpen ? styles.toolbarButtonActive : ""}`}
+                                onClick={handleSummaryToggle}
+                                disabled={contentLoading || !articleContent}
+                                aria-label="Tóm tắt nội dung bằng AI"
+                                aria-expanded={isSummaryOpen}
+                                title="Tóm tắt bằng AI"
+                            >
+                                <FiZap aria-hidden="true" />
+                            </button>
+                            <span className={styles.toolbarDivider}></span>
+                            <button
+                                type="button"
+                                className={`${styles.toolbarButton} ${isSaved ? styles.toolbarButtonSaved : ""}`}
+                                onClick={handleSaveArticle}
+                                aria-label={isSaved ? "Bỏ lưu bài viết" : "Lưu bài viết"}
+                                aria-pressed={isSaved}
+                                title={isSaved ? "Bỏ lưu bài viết" : "Lưu bài viết"}
+                            >
+                                <FiBookmark aria-hidden="true" />
+                            </button>
+                            <button
+                                type="button"
+                                className={`${styles.toolbarButton} ${isBilingual ? styles.toolbarButtonSaved : ""}`}
+                                onClick={() => setIsBilingual((on) => !on)}
+                                aria-pressed={isBilingual}
+                                title="Chế độ song ngữ"
+                            >
+                                <FiColumns aria-hidden="true" />
+                            </button>
+                            {isSummaryOpen && (
+                                <AISummaryPopover
+                                    title={article.title}
+                                    summary={summaryArticleKey === articleKey ? summary : ""}
+                                    loading={summaryArticleKey === articleKey && summaryLoading}
+                                    error={summaryArticleKey === articleKey ? summaryError : null}
+                                    onClose={() => setIsSummaryOpen(false)}
+                                    onRetry={handleSummaryRequest}
+                                />
+                            )}
+                        </div>
                     </div>
-
                     {/* Tiêu đề */}
                     <h1 className={styles.title}>
                         {article.title}
@@ -552,6 +559,7 @@ function ArticleDetail() {
                             </p>
                         )}
                     </section>
+                    <RecommendedArticles currentArticle={article} articles={articles} />
                 </aside>
             </div>
         </div>

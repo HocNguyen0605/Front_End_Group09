@@ -243,17 +243,19 @@
     font-weight: 600;
 }
 
-/* Sidebar */
-.sidebar {
-    position: sticky;
-    top: 24px;
+.toolbarRail {
+    position: absolute;
+    top: 68px;
+    bottom: 0;
+    left: -56px;
+    width: 48px;
+    z-index: 30;
 }
 
 /* Article toolbar */
 .articleToolbar {
-    position: absolute;
-    top: 68px;
-    left: -56px;
+    position: sticky;
+    top: 24px;
     z-index: 30;
     display: flex;
     flex-direction: column;
@@ -403,6 +405,10 @@
         width: max-content;
         margin-bottom: 16px;
     }
+    .toolbarRail {
+        position: static;
+        width: auto;
+    }
 }
 
 @media (max-width: 900px) {
@@ -421,6 +427,10 @@
         flex-direction: row;
         width: max-content;
         margin-bottom: 16px;
+    }
+    .toolbarRail {
+        position: static;
+        width: auto;
     }
 }
 

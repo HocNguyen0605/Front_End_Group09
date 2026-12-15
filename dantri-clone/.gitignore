@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 
 .xml
+#key private của firebase
+serviceAccountKey.json
+reading_logs.csv
