@@ -1,0 +1,453 @@
+[
+  {
+    "if": [
+      "Khoa học"
+    ],
+    "then": "Ô tô - Xe máy",
+    "support": 0.059,
+    "confidence": 0.365,
+    "lift": 2.308
+  },
+  {
+    "if": [
+      "Ô tô - Xe máy"
+    ],
+    "then": "Khoa học",
+    "support": 0.059,
+    "confidence": 0.375,
+    "lift": 2.308
+  },
+  {
+    "if": [
+      "Công nghệ"
+    ],
+    "then": "Khoa học",
+    "support": 0.061,
+    "confidence": 0.371,
+    "lift": 2.282
+  },
+  {
+    "if": [
+      "Khoa học"
+    ],
+    "then": "Công nghệ",
+    "support": 0.061,
+    "confidence": 0.373,
+    "lift": 2.282
+  },
+  {
+    "if": [
+      "Khoa học",
+      "Thời sự"
+    ],
+    "then": "Công nghệ",
+    "support": 0.04,
+    "confidence": 0.367,
+    "lift": 2.241
+  },
+  {
+    "if": [
+      "Khoa học",
+      "Thời sự"
+    ],
+    "then": "Ô tô - Xe máy",
+    "support": 0.038,
+    "confidence": 0.345,
+    "lift": 2.183
+  },
+  {
+    "if": [
+      "Công nghệ",
+      "Thời sự"
+    ],
+    "then": "Khoa học",
+    "support": 0.04,
+    "confidence": 0.353,
+    "lift": 2.17
+  },
+  {
+    "if": [
+      "Thời sự",
+      "Ô tô - Xe máy"
+    ],
+    "then": "Khoa học",
+    "support": 0.038,
+    "confidence": 0.35,
+    "lift": 2.154
+  },
+  {
+    "if": [
+      "Công nghệ"
+    ],
+    "then": "Ô tô - Xe máy",
+    "support": 0.056,
+    "confidence": 0.34,
+    "lift": 2.151
+  },
+  {
+    "if": [
+      "Ô tô - Xe máy"
+    ],
+    "then": "Công nghệ",
+    "support": 0.056,
+    "confidence": 0.352,
+    "lift": 2.151
+  },
+  {
+    "if": [
+      "Thời sự",
+      "Ô tô - Xe máy"
+    ],
+    "then": "Công nghệ",
+    "support": 0.036,
+    "confidence": 0.338,
+    "lift": 2.063
+  },
+  {
+    "if": [
+      "Thể thao"
+    ],
+    "then": "Giải trí",
+    "support": 0.069,
+    "confidence": 0.374,
+    "lift": 2.054
+  },
+  {
+    "if": [
+      "Giải trí"
+    ],
+    "then": "Thể thao",
+    "support": 0.069,
+    "confidence": 0.376,
+    "lift": 2.054
+  },
+  {
+    "if": [
+      "Kinh doanh"
+    ],
+    "then": "Bất động sản",
+    "support": 0.047,
+    "confidence": 0.291,
+    "lift": 2.052
+  },
+  {
+    "if": [
+      "Bất động sản"
+    ],
+    "then": "Kinh doanh",
+    "support": 0.047,
+    "confidence": 0.333,
+    "lift": 2.052
+  },
+  {
+    "if": [
+      "Sức khỏe"
+    ],
+    "then": "Giáo dục",
+    "support": 0.04,
+    "confidence": 0.296,
+    "lift": 2.042
+  },
+  {
+    "if": [
+      "Giáo dục"
+    ],
+    "then": "Sức khỏe",
+    "support": 0.04,
+    "confidence": 0.276,
+    "lift": 2.042
+  },
+  {
+    "if": [
+      "Công nghệ",
+      "Thời sự"
+    ],
+    "then": "Ô tô - Xe máy",
+    "support": 0.036,
+    "confidence": 0.32,
+    "lift": 2.024
+  },
+  {
+    "if": [
+      "Đời sống"
+    ],
+    "then": "Giáo dục",
+    "support": 0.041,
+    "confidence": 0.29,
+    "lift": 1.997
+  },
+  {
+    "if": [
+      "Giáo dục"
+    ],
+    "then": "Đời sống",
+    "support": 0.041,
+    "confidence": 0.28,
+    "lift": 1.997
+  },
+  {
+    "if": [
+      "Sức khỏe"
+    ],
+    "then": "Đời sống",
+    "support": 0.037,
+    "confidence": 0.277,
+    "lift": 1.979
+  },
+  {
+    "if": [
+      "Đời sống"
+    ],
+    "then": "Sức khỏe",
+    "support": 0.037,
+    "confidence": 0.267,
+    "lift": 1.979
+  },
+  {
+    "if": [
+      "Thể thao",
+      "Thời sự"
+    ],
+    "then": "Giải trí",
+    "support": 0.041,
+    "confidence": 0.341,
+    "lift": 1.875
+  },
+  {
+    "if": [
+      "Giải trí",
+      "Thời sự"
+    ],
+    "then": "Thể thao",
+    "support": 0.041,
+    "confidence": 0.332,
+    "lift": 1.814
+  },
+  {
+    "if": [
+      "Pháp luật"
+    ],
+    "then": "Thế giới",
+    "support": 0.098,
+    "confidence": 0.396,
+    "lift": 1.575
+  },
+  {
+    "if": [
+      "Thế giới"
+    ],
+    "then": "Pháp luật",
+    "support": 0.098,
+    "confidence": 0.389,
+    "lift": 1.575
+  },
+  {
+    "if": [
+      "Thế giới",
+      "Thời sự"
+    ],
+    "then": "Pháp luật",
+    "support": 0.065,
+    "confidence": 0.364,
+    "lift": 1.474
+  },
+  {
+    "if": [
+      "Du lịch"
+    ],
+    "then": "Giải trí",
+    "support": 0.075,
+    "confidence": 0.268,
+    "lift": 1.471
+  },
+  {
+    "if": [
+      "Giải trí"
+    ],
+    "then": "Du lịch",
+    "support": 0.075,
+    "confidence": 0.412,
+    "lift": 1.471
+  },
+  {
+    "if": [
+      "Du lịch"
+    ],
+    "then": "Thể thao",
+    "support": 0.075,
+    "confidence": 0.269,
+    "lift": 1.471
+  },
+  {
+    "if": [
+      "Thể thao"
+    ],
+    "then": "Du lịch",
+    "support": 0.075,
+    "confidence": 0.412,
+    "lift": 1.471
+  },
+  {
+    "if": [
+      "Pháp luật",
+      "Thời sự"
+    ],
+    "then": "Thế giới",
+    "support": 0.065,
+    "confidence": 0.368,
+    "lift": 1.464
+  },
+  {
+    "if": [
+      "Sức khỏe"
+    ],
+    "then": "Du lịch",
+    "support": 0.054,
+    "confidence": 0.403,
+    "lift": 1.441
+  },
+  {
+    "if": [
+      "Kinh doanh"
+    ],
+    "then": "Pháp luật",
+    "support": 0.057,
+    "confidence": 0.351,
+    "lift": 1.424
+  },
+  {
+    "if": [
+      "Kinh doanh"
+    ],
+    "then": "Thế giới",
+    "support": 0.058,
+    "confidence": 0.356,
+    "lift": 1.415
+  },
+  {
+    "if": [
+      "Bất động sản"
+    ],
+    "then": "Pháp luật",
+    "support": 0.049,
+    "confidence": 0.348,
+    "lift": 1.41
+  },
+  {
+    "if": [
+      "Thể thao",
+      "Thời sự"
+    ],
+    "then": "Du lịch",
+    "support": 0.047,
+    "confidence": 0.392,
+    "lift": 1.401
+  },
+  {
+    "if": [
+      "Du lịch",
+      "Thời sự"
+    ],
+    "then": "Giải trí",
+    "support": 0.047,
+    "confidence": 0.253,
+    "lift": 1.388
+  },
+  {
+    "if": [
+      "Du lịch",
+      "Thời sự"
+    ],
+    "then": "Thể thao",
+    "support": 0.047,
+    "confidence": 0.253,
+    "lift": 1.381
+  },
+  {
+    "if": [
+      "Giải trí",
+      "Thời sự"
+    ],
+    "then": "Du lịch",
+    "support": 0.047,
+    "confidence": 0.381,
+    "lift": 1.363
+  },
+  {
+    "if": [
+      "Bất động sản",
+      "Thời sự"
+    ],
+    "then": "Pháp luật",
+    "support": 0.03,
+    "confidence": 0.33,
+    "lift": 1.336
+  },
+  {
+    "if": [
+      "Bất động sản"
+    ],
+    "then": "Thế giới",
+    "support": 0.048,
+    "confidence": 0.336,
+    "lift": 1.334
+  },
+  {
+    "if": [
+      "Kinh doanh",
+      "Thời sự"
+    ],
+    "then": "Pháp luật",
+    "support": 0.035,
+    "confidence": 0.327,
+    "lift": 1.326
+  },
+  {
+    "if": [
+      "Sức khỏe",
+      "Thời sự"
+    ],
+    "then": "Du lịch",
+    "support": 0.034,
+    "confidence": 0.369,
+    "lift": 1.32
+  },
+  {
+    "if": [
+      "Giáo dục"
+    ],
+    "then": "Du lịch",
+    "support": 0.053,
+    "confidence": 0.365,
+    "lift": 1.304
+  },
+  {
+    "if": [
+      "Đời sống"
+    ],
+    "then": "Du lịch",
+    "support": 0.051,
+    "confidence": 0.364,
+    "lift": 1.299
+  },
+  {
+    "if": [
+      "Giáo dục",
+      "Thời sự"
+    ],
+    "then": "Du lịch",
+    "support": 0.033,
+    "confidence": 0.347,
+    "lift": 1.24
+  },
+  {
+    "if": [
+      "Kinh doanh",
+      "Thời sự"
+    ],
+    "then": "Thế giới",
+    "support": 0.033,
+    "confidence": 0.307,
+    "lift": 1.22
+  }
+]

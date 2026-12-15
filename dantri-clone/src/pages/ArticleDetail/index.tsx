@@ -8,26 +8,18 @@ import { buildArticleSpeechText } from "../../services/ttsService";
 import ArticleAudioPlayer from "./components/ArticleAudioPlayer";
 import styles from "./ArticleDetail.module.css";
 import type { Article } from "../../types/article";
-import {
-    FiBookmark,
-    FiZap,
-    FiColumns,
-    FiChevronDown,
-    FiEdit2,
-    FiTrash2,
-} from "react-icons/fi";
+import { FiBookmark, FiZap, FiColumns, FiChevronDown, FiEdit2, FiTrash2, } from "react-icons/fi";
+import { useRef, useState, useEffect} from "react";
 import { FaUserSecret } from "react-icons/fa";
-import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { summarizeArticle } from "../../services/aiSummaryService";
 import {getCachedSummary, saveCachedSummary} from "../../services/aiSummaryCache";
 import AISummaryPopover from "./components/AISummaryPopover";
 import BilingualView from "./components/BilingualView";
 import { useAuth } from "../../hooks/useAuth";
-import {
-    ANONYMOUS_COMMENT_NAME,
-    type ArticleComment,
-} from "../../types/comment";
+import {ANONYMOUS_COMMENT_NAME,type ArticleComment,} from "../../types/comment";
+import { useReadingTracker } from "../../hooks/useReadingTracker";
+import RecommendedArticles from "./components/RecommendedArticles";
 
 interface LocationState {
     article?: Article;
@@ -113,6 +105,9 @@ function ArticleDetail() {
     const isSaved = article
         ? savedArticles.some((savedArticle) => savedArticle.id === article.id)
         : false;
+
+    //Gọi hook thu thập dữ liệu
+    useReadingTracker(article);
 
     // Tránh hiển thị trùng ảnh giữa RSS và nội dung chi tiết
     const hasInlineImages = articleContent?.content?.some(
@@ -271,7 +266,7 @@ function ArticleDetail() {
     const articleComments = storedComments.filter(
         (comment) => comment.articleKey === articleKey
     );
-    
+
     async function handleSummaryRequest() {
     if (!articleContent || contentLoading || summaryRequestKey.current === articleKey) {
         return;
@@ -309,7 +304,11 @@ function ArticleDetail() {
         }
     } catch (error) {
         if (requestId === summaryRequestId.current) {
-            setSummaryError(error instanceof Error? error.message: "Không thể tóm tắt bài báo.");
+            setSummaryError(
+                error instanceof Error
+                    ? error.message
+                    : "Không thể tóm tắt bài báo."
+            );
         }
     } finally {
         if (requestId === summaryRequestId.current) {
@@ -494,10 +493,12 @@ function ArticleDetail() {
                             <FiColumns aria-hidden="true" />
                         </button>
                     </div>
+
                     {/* Tiêu đề */}
                     <h1 className={styles.title}>
                         {article.title}
                     </h1>
+
                     {/* Tác giả và thanh đọc báo */}
                     <div className={styles.authorAudioRow}>
                         <div className={styles.meta}>
@@ -555,6 +556,7 @@ function ArticleDetail() {
                             disabled={contentLoading}
                         />
                     </div>
+
                     {/* Mô tả ngắn */}
                     {article.description && (
                         <p className={styles.lead}>
@@ -944,10 +946,11 @@ function ArticleDetail() {
                             </p>
                         )}
                     </section>
+                    <RecommendedArticles currentArticle={article} articles={articles} />
                 </aside>
             </div>
          </div>
-    ); 
+    );
 }
 
 export default ArticleDetail;
