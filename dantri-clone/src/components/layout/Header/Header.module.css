@@ -131,6 +131,8 @@
     justify-content: center;
     gap: 8px;
     height: 40px;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-background);
     padding: 0 8px;
     border: none;
     border-radius: 5px;
@@ -273,7 +275,7 @@
 }
 
 .iconButton svg {
-    width: 22px;
+    width: 24px;
     height: 22px;
 }
 
