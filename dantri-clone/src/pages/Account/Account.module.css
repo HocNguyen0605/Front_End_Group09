@@ -435,6 +435,50 @@
     gap: 14px;
 }
 
+.commentHistoryList {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.commentHistoryItem {
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background-color: var(--color-surface-raised);
+}
+
+.commentHistoryMeta {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-bottom: 10px;
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.commentHistoryMeta a {
+    color: var(--color-primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.commentHistoryMeta a:hover {
+    text-decoration: underline;
+}
+
+.commentHistoryContent {
+    margin: 0;
+    color: var(--color-text-primary);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
 .authorCard {
     display: flex;
     align-items: center;
