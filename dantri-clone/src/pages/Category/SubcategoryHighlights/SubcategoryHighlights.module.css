@@ -5,6 +5,7 @@
     display: grid;
     grid-template-columns: repeat(3, 300px);
     justify-content: space-between;
+    align-items: start;
     column-gap: 20px;
     row-gap: 28px;
     width: 100%;
@@ -14,6 +15,9 @@
 
 .item {
     position: relative;
+    width: 300px;
+    min-width: 0;
+    align-self: start;
     width: 300px;
     min-width: 0;
     --font-category-title-size: 18px;
@@ -34,6 +38,11 @@
     padding-top: 0;
     margin-bottom: 14px;
     border-top: 0;
+    min-height: 48px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
 }
 
 .item:nth-child(3n + 1):not(:first-child)::before {
@@ -67,6 +76,9 @@
     aspect-ratio: auto;
     object-fit: cover;
     border-radius: 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
 }
 
 .otherArticles {
@@ -82,6 +94,9 @@
     aspect-ratio: auto;
     object-fit: cover;
     border-radius: 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
 }
 
 .empty {
