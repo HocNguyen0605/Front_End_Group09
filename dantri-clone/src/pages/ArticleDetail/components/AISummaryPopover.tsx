@@ -21,7 +21,7 @@ function AISummaryPopover({
         <section className={styles.popover} aria-label="Tóm tắt bài báo bằng AI">
             <div className={styles.header}>
                 <div className={styles.headerTitle}>
-                    <span className={styles.icon}>✦</span>
+                    <span className={styles.icon}>+</span>
                     <h2>Tóm tắt bằng AI</h2>
                 </div>
                 <button
