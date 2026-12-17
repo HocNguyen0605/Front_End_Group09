@@ -11,6 +11,7 @@ import NewsFeedSection from "../../pages/Category/NewsFeedSection/NewsFeedSectio
 import type { DateRange } from "./DateRangePicker/DateRangePicker";
 import styles from "./CategoryPage.module.css";
 import SubcategoryHighlights from "./SubcategoryHighlights/SubcategoryHighlights";
+import CategoryMedia from "./CategoryMedia/CategoryMedia";
 
 const PAGE_ONE_SIZE = 13;
 const PAGE_SIZE = 20;
@@ -129,10 +130,10 @@ function CategoryPageContent({ slug }: CategoryPageContentProps) {
                     </>
                 )}
                 {!isSubcategoryPage && !loading && !error && articleList.length > 0 && currentCategory.children && currentCategory.children.length > 0 && (
-                    <SubcategoryHighlights
-                        category={currentCategory}
-                        articles={articleList}
-                    />
+                    <>
+                    <SubcategoryHighlights category={currentCategory} articles={articleList} />
+                    <CategoryMedia />
+                    </>
                 )}
             </div>
         </main>

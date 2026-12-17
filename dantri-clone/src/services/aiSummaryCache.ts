@@ -96,7 +96,7 @@ export function saveCachedSummary(
         cachedAt: Date.now(),
     };
 
-    try {
+    try {0
         localStorage.setItem(storageKey, JSON.stringify(cacheData));
     } catch (error) {
         // Cache thất bại không được làm hỏng kết quả AI vừa tạo

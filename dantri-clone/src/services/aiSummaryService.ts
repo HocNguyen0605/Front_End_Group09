@@ -103,7 +103,7 @@ export async function summarizeArticle(article: ArticleContent): Promise<string>
     const prompt = `Bạn là trợ lý AI chuyên tóm tắt tin tức bằng tiếng Việt. Hãy đọc nội dung bài báo sau và tóm tắt các thông tin quan trọng nhất.
                     Yêu cầu:
                     - Giữ nguyên tiêu đề bài báo, không viết lại tiêu đề.
-                    - Chỉ tóm tắt dựa trên thông tin được cung cấp.
+                    - Chỉ tóm tắt dựa trên thông tin được cung cấp, chỉ tóm tắt trong phạm vi nội dung bài báo, các mục báo khác không tóm tắt.
                     - Không tự thêm dữ kiện, nhận định hoặc thông tin bên ngoài.
                     - Giữ chính xác tên người, địa danh, tổ chức, số liệu và thời gian.
                     - Trình bày dễ đọc bằng tiếng Việt.
@@ -118,6 +118,7 @@ export async function summarizeArticle(article: ArticleContent): Promise<string>
                 Nội dung bài báo:
                 ${articleText}
                 `;
+                
     const requestBody = {
         contents: [
             {parts: [{text: prompt}, ], }, 

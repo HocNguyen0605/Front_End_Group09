@@ -9,7 +9,7 @@
     width: 42px;
     height: 42px;
     padding: 0;
-    border: 1px solid var(--color-brand);
+    border: 1px solid var(--color-brand); 
     border-radius: 50%;
     background-color: var(--color-surface-raised);
     color: var(--color-brand);
